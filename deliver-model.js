@@ -20,7 +20,7 @@ const P={
   money:{lisa:1200,kilp:600,interim:900},
   scam:{invoice:1200,ceo:800},
   // viikon 3 häiriö: [peruskerroin, varamenettely, testattu varmuuskopio]
-  hairio:[[.8,.2,0],[.65,.15,0],[.4,.2,.2]],
+  hairio:[[.6,.2,.2],[.5,.15,.2],[.3,.2,.2]], // päivitys epäonnistuu aina: palautus kestää ilman testattua varmuuskopiota
   goalOnTime:.9
 };
 // Saapuneet-kansio. legit = aito viesti. act = mitä tapahtuu, kun pelaaja toimii viestin mukaan.
@@ -28,6 +28,7 @@ const INBOX=[
   {id:'huolto',w:0,legit:true},
   {id:'uutinen',w:0,legit:false,foot:'malware'},
   {id:'tilaus',w:1,legit:true},
+  {id:'palautus',w:1,legit:true},
   {id:'salasana',w:1,legit:false,foot:'cred'},
   {id:'lasku',w:1,legit:false,scam:'invoice'},
   {id:'ceo',w:3,legit:false,scam:'ceo'}

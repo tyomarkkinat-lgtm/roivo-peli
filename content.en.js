@@ -185,7 +185,7 @@ window.RBS_CONTENT_EN={
     w5:{name:'Deliver',
       idea:'You run a machine shop for four weeks. Orders only get done as fast as the slowest step allows. This world shows how IT affects the supply chain: bottlenecks, licences, ownership and preparedness.',
       goal:'Cash stays positive at the end of every week and at least 90% of the new customer’s orders ship on time. Points come from deliveries and final cash. Three stars need a near-perfect plan.',
-      fail:'The game does not stop mid-month. If cash goes negative or the new customer’s orders are late, you miss the goal. The same numbers and the same incident return when you replay.',
+      fail:'Planning each week is timed. When time runs out, the week runs with your current decisions. Time left over earns bonus points. The game does not stop mid-month. If cash goes negative or the new customer’s orders are late, you miss the goal. The same numbers and the same incident return when you replay.',
       desktop:'Click stations and panels. Move work hours with − and +. Run the week when your decisions are ready.',
       mobile:'Tap stations and panels. Move work hours with − and +. Run the week when your decisions are ready.',
       legend:[
@@ -193,8 +193,8 @@ window.RBS_CONTENT_EN={
         ['skill','Work hours','Checking, packing and customer service share 60 hours a week. Hours taken from customer service leave messages waiting.'],
         ['bolt','Development hours','8 hours a week for rollouts and practice. The benefit often arrives the following week.'],
         ['contract','Contract cabinet','Licences, vendors and customer contracts. It holds information you will not find anywhere else.'],
-        ['e_phish','Inbox','Some messages are genuine and needed, some are scams. Clicking a scam does not show right away.'],
-        ['outage','Incident','In week 3 the system is down. Preparation and earlier choices decide what it costs.'],
+        ['e_phish','Messages','Messages arrive while you plan. Some are genuine and needed, some are scams. Clicking a scam does not show right away.'],
+        ['outage','Incident','The week 3 update fails. A fallback, a tested backup and earlier choices decide what it costs.'],
         ['price','Contract penalty','A late weekly delivery to a contract customer costs a penalty.']
       ],
       extra:'The game is deterministic: the same decision always gives the same result. When you replay, you see last run’s deliveries.'}

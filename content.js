@@ -202,7 +202,7 @@ window.RBS_CONTENT={
     w5:{name:'Deliver',
       idea:'Johdat konepajaa neljä viikkoa. Tilauksia valmistuu vain sen verran kuin hitain vaihe sallii. Maailma kuvaa IT:n vaikutusta toimitusketjuun: pullonkaulaa, lisenssejä, vastuita ja varautumista.',
       goal:'Kassa pysyy plussalla joka viikon lopussa ja vähintään 90 % uuden asiakkaan tilauksista lähtee ajallaan. Pisteet tulevat toimituksista ja loppukassasta. Kolme tähteä vaatii lähes parhaan ratkaisun.',
-      fail:'Peli ei pääty kesken kuun. Jos kassa menee miinukselle tai uuden asiakkaan tilaukset myöhästyvät, tavoite jää saavuttamatta. Samat luvut ja sama häiriö toistuvat uusintapelissä.',
+      fail:'Viikon suunnitteluun on rajattu aika. Kun aika loppuu, viikko ajetaan nykyisillä päätöksillä. Jäljelle jäänyt aika tuo lisäpisteitä. Peli ei pääty kesken kuun. Jos kassa menee miinukselle tai uuden asiakkaan tilaukset myöhästyvät, tavoite jää saavuttamatta. Samat luvut ja sama häiriö toistuvat uusintapelissä.',
       desktop:'Napauta asemia ja paneeleita hiirellä. Siirrä työtunteja painikkeilla − ja +. Aja viikko, kun päätökset ovat valmiit.',
       mobile:'Napauta asemia ja paneeleita. Siirrä työtunteja painikkeilla − ja +. Aja viikko, kun päätökset ovat valmiit.',
       legend:[
@@ -210,8 +210,8 @@ window.RBS_CONTENT={
         ['skill','Työtunnit','Tarkistuksella, lavauksella ja asiakaspalvelulla on yhteensä 60 tuntia viikossa. Asiakaspalvelusta otetut tunnit jättävät viestejä odottamaan.'],
         ['bolt','Kehitystunnit','8 tuntia viikossa käyttöönottoihin ja harjoitteluun. Hyöty tulee usein vasta seuraavalla viikolla.'],
         ['contract','Sopimuskaappi','Lisenssit, toimittajat ja asiakassopimukset. Täältä löytyy tietoa, jota muualla ei kerrota.'],
-        ['e_phish','Saapuneet','Osa viesteistä on aitoja ja tarpeellisia, osa huijauksia. Huijauksen klikkaaminen ei näy heti.'],
-        ['outage','Häiriö','Viikolla 3 järjestelmä on poissa. Varautuminen ja aiemmat valinnat ratkaisevat, paljonko häiriö maksaa.'],
+        ['e_phish','Viestit','Viestejä tulee suunnittelun aikana. Osa on aitoja ja tarpeellisia, osa huijauksia. Huijauksen klikkaaminen ei näy heti.'],
+        ['outage','Häiriö','Viikon 3 päivitys epäonnistuu. Varamenettely, testattu varmuuskopio ja aiemmat valinnat ratkaisevat, paljonko häiriö maksaa.'],
         ['price','Sopimussakko','Sopimusasiakkaan myöhästynyt viikkotoimitus maksaa sakon.']
       ],
       extra:'Peli on deterministinen: sama päätös tuottaa aina saman tuloksen. Uusintapelissä näet edellisen kierroksen toimitukset.'}
