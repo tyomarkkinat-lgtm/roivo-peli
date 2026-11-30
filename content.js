@@ -147,8 +147,8 @@ window.RBS_CONTENT={
       idea:'Rakennat putkiston, jota pitkin tieto kulkee järjestelmästä toiseen. Maailma kuvaa integraatioita ja tuottavuutta: kun järjestelmät eivät keskustele keskenään, tieto siirretään käsin.',
       goal:'Johda jokainen tietovirta saman väriseen kohdejärjestelmään. Prosesseja on viisi. Kierrosten välissä investoit kassasta pysyviin parannuksiin.',
       fail:'Jos tieto päätyy putken päähän, tyhjään ruutuun, Excel-siirtoon tai väärään järjestelmään, se vuotaa käsityöksi ja prosessi alkaa alusta.',
-      desktop:'Klikkaa ruutua: seuraava pala asettuu siihen. Välilyönti käynnistää virtauksen tai kiihdyttää sitä. S ohittaa palan. P tai Esc pysäyttää pelin.',
-      mobile:'Napauta ruutua. Alapalkin painikkeista käynnistät virtauksen ja ohitat palan.',
+      desktop:'Klikkaa tyhjää ruutua: seuraava pala asettuu siihen. Klikkaa asetettua palaa, niin se kääntyy. R tai Käännä-painike kääntää seuraavan palan. Pitkä painallus korvaa palan, mutta se maksaa. Välilyönti käynnistää virtauksen tai kiihdyttää sitä. S ohittaa palan. P tai Esc pysäyttää pelin.',
+      mobile:'Napauta tyhjää ruutua: seuraava pala asettuu siihen. Napauta asetettua palaa, niin se kääntyy. Seuraavaa palaa napauttamalla se kääntyy. Pitkä painallus korvaa palan, mutta se maksaa.',
       legend:[
         ['src','Lähdejärjestelmä','Tieto lähtee tästä. Väri kertoo, mihin kohteeseen tieto kuuluu.'],
         ['tgt','Kohdejärjestelmä','Tiedon pitää päätyä saman väriseen kohteeseen.'],
@@ -157,9 +157,11 @@ window.RBS_CONTENT={
         ['pipeX','Risteys','Kaksi virtaa voi kulkea toistensa läpi.'],
         ['flow','Virtaus','Lähtee liikkeelle, kun aika loppuu. Etuajassa käynnistys tuo bonuksen.'],
         ['excel','Excel-siirto','Manuaalinen siirto. Putkea ei voi rakentaa sen läpi.'],
-        ['legacy','Vanha järjestelmä','Este yritysostokierroksella.']
+        ['legacy','Vanha järjestelmä','Este yritysostokierroksella.'],
+        ['coin','Datapaketti','Lisärahaa, kun tieto kulkee ruudun kautta.'],
+        ['outage','Uusi Excel','Vilkkuva ruutu muuttuu esteeksi, ellei siihen ehdi rakentaa ensin.']
       ],
-      extra:'Valmiin palan voi korvata, mutta se maksaa. Tehokkuus laskee jokaisesta palasta, jonka läpi tieto ei kulje.'},
+      extra:'Palan kääntäminen on maksutonta, mutta täytettyä palaa ei voi enää kääntää. Nopea rakentaminen kasvattaa sarjabonusta. Tehokkuus laskee jokaisesta palasta, jonka läpi tieto ei kulje.'},
     w3:{name:'Optimize',
       idea:'Putoavat palikat ovat yrityksen IT-hankintoja. Järjestät ne niin, että päällekkäisyydet poistuvat ja kustannukset pysyvät budjetissa. Maailma kuvaa IT-kustannusten hallintaa ja kilpailutusta.',
       goal:'Täytä kierroksen tavoitemäärä rivejä. Täysi rivi poistaa päällekkäisiä kustannuksia ja tuo säästöjä. Kierroksia on viisi.',

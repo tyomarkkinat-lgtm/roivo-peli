@@ -130,8 +130,8 @@ window.RBS_CONTENT_EN={
       idea:'You build the pipes that carry data from one system to another. This world is about integrations and productivity: when systems don’t talk to each other, people move the data by hand.',
       goal:'Route every data flow to the target system of the same colour. There are five processes. Between processes you invest your cash in permanent upgrades.',
       fail:'If data reaches the end of a pipe, an empty tile, an Excel transfer or the wrong system, it leaks into manual work and the process restarts.',
-      desktop:'Click a tile to place the next piece there. Space starts the flow or speeds it up. S skips a piece. P or Esc pauses the game.',
-      mobile:'Tap a tile. Use the buttons below to start the flow and skip pieces.',
+      desktop:'Click an empty tile to place the next piece. Click a placed piece to rotate it. R or the Rotate button turns the next piece. A long press replaces a piece, at a cost. Space starts the flow or speeds it up. S skips a piece. P or Esc pauses.',
+      mobile:'Tap an empty tile to place the next piece. Tap a placed piece to rotate it. Tap the next piece to rotate it. A long press replaces a piece, at a cost.',
       legend:[
         ['src','Source system','Data starts here. The colour tells you where it belongs.'],
         ['tgt','Target system','Data must reach the target of the same colour.'],
@@ -140,9 +140,11 @@ window.RBS_CONTENT_EN={
         ['pipeX','Crossing','Two flows can pass through each other.'],
         ['flow','Flow','Starts when the timer runs out. Starting early earns a bonus.'],
         ['excel','Excel transfer','A manual step. You can’t build through it.'],
-        ['legacy','Legacy system','An obstacle in the acquisition round.']
+        ['legacy','Legacy system','An obstacle in the acquisition round.'],
+        ['coin','Data packet','Extra money when data flows through the tile.'],
+        ['outage','New spreadsheet','A flashing tile becomes an obstacle unless you build on it first.']
       ],
-      extra:'You can replace a placed piece, but it costs money. Efficiency drops for every piece the data never passes through.'},
+      extra:'Rotating a piece is free, but a piece with data in it can no longer turn. Building fast grows a streak bonus. Efficiency drops for every piece the data never passes through.'},
     w3:{name:'Optimize',
       idea:'The falling blocks are your company’s IT purchases. Arrange them so overlaps disappear and costs stay within budget. This world is about IT cost control and procurement.',
       goal:'Clear the target number of rows. A full row removes overlapping costs and brings savings. There are five rounds.',

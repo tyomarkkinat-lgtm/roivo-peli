@@ -5,13 +5,14 @@ const LBL={'Laskutus':'Billing','Verkkokauppa':'Web shop','Tuotanto':'Production
 const lb=x=>R.LANG==='en'?(LBL[x]||x):x;
 const N=1,E=2,S=4,W=8,OPP={1:4,2:8,4:1,8:2},DXY={1:[0,-1],2:[1,0],4:[0,1],8:[-1,0]};
 const PIECES={H:E|W,V:N|S,NE:N|E,NW:N|W,SE:S|E,SW:S|W,X:15};
+const ROT={H:'V',V:'H',NE:'SE',SE:'SW',SW:'NW',NW:'NE',X:'X'}; // käännös myötäpäivään
 const PAIRS=[['CRM','Laskutus'],['Verkkokauppa','ERP'],['Tuotanto','Varasto'],['Myynti','Laskutus'],['Vanha CRM','ERP'],['Ostetun yhtiön kirjanpito','Talous'],['HR','Palkat']];
 const PCOL=['#8FC9AE','#E5B65D','#FFC99C'];
 const ROUNDS=[
   {name:$t('Yhdistä myynti ja laskutus','Connect sales and billing'),pairs:[[0,'CRM','Laskutus']],blocks:0,t0:28,cell:2.3,
-   news:$t(['Rakenna putkisto lähdejärjestelmästä kohteeseen ennen kuin data lähtee liikkeelle.','Napauta ruutua: seuraava pala asettuu siihen. Valmiin palan voi korvata, mutta se maksaa.','Jos tieto vuotaa putken päästä, se muuttuu käsityöksi ja prosessi epäonnistuu.'],['Build a pipeline from the source system to the target before the data starts moving.','Tap a tile to place the next piece there. You can replace a piece, but it costs money.','If data leaks out of the end of a pipe, it turns into manual work and the process fails.'])},
+   news:$t(['Rakenna putkisto lähdejärjestelmästä kohteeseen ennen kuin data lähtee liikkeelle.','Napauta ruutua: seuraava pala asettuu siihen. Napauta asetettua palaa, niin se kääntyy. Käännä-painike kääntää seuraavan palan.','Jos tieto vuotaa putken päästä, se muuttuu käsityöksi ja prosessi epäonnistuu.'],['Build a pipeline from the source system to the target before the data starts moving.','Tap a tile to place the next piece there. Tap a placed piece to rotate it. The Rotate button turns the next piece.','If data leaks out of the end of a pipe, it turns into manual work and the process fails.'])},
   {name:$t('Poista manuaaliset tiedonsiirrot','Remove manual data transfers'),pairs:[[1,'Verkkokauppa','ERP']],blocks:4,t0:25,cell:2.1,
-   news:$t(['Kentällä on manuaalisia Excel-siirtoja. Niiden läpi putkea ei voi rakentaa.','Tehokkuus laskee jokaisesta palasta, jonka läpi tieto ei kulje.'],['The field has manual Excel transfers. You can’t build through them.','Efficiency drops for every piece the data never passes through.'])},
+   news:$t(['Kentällä on manuaalisia Excel-siirtoja. Niiden läpi putkea ei voi rakentaa.','Joku avaa kesken kaiken uuden Excelin. Vilkkuva ruutu muuttuu esteeksi, ellei ehdi rakentaa siihen ensin.','Datapaketit tuovat lisärahaa, kun tieto kulkee niiden kautta.'],['The field has manual Excel transfers. You can’t build through them.','Someone opens a new spreadsheet mid-process. A flashing tile turns into an obstacle unless you build on it first.','Data packets pay extra when data flows through them.'])},
   {name:$t('Yhdistä tuotanto ja varastonhallinta','Connect production and inventory'),pairs:[[2,'Tuotanto','Varasto'],[3,'Myynti','Laskutus']],blocks:3,t0:30,cell:2.0,
    news:$t(['Kaksi tietovirtaa käynnistyy yhtä aikaa. Kumpikin pitää ohjata omaan kohteeseensa.','Risteyspala päästää kaksi virtaa toistensa läpi.'],['Two data flows start at once. Each must reach its own target.','A crossing piece lets two flows pass through each other.'])},
   {name:$t('Automatisoi useita prosesseja','Automate several processes'),pairs:[[1,'Verkkokauppa','ERP'],[6,'HR','Palkat']],blocks:5,t0:27,cell:1.75,
@@ -52,7 +53,7 @@ function newPiece(){const x=lv('api')?.16:.08,r=Math.random();if(r<x)return'X';c
 function layout(){
   const st=api.stage,land=st.clientWidth>=st.clientHeight*.9;
   const COLS=land?10:7,ROWS=land?6:8;
-  const qW=land?S_*1.7:0,qH=land?0:S_*1.5;
+  const qW=land?S_*1.7:0,qH=land?0:S_*1.7;
   return{COLS,ROWS,land,qW,qH,W:COLS*S_+qW,H:ROWS*S_+qH};
 }
 function newRound(){
@@ -60,7 +61,7 @@ function newRound(){
   const fc=R.fitCanvas(api,L.W,L.H);
   G={r,RD,D,L,x:fc.x,sc:fc.sc,t:0,cash0:SAVE.cash,grid:[],srcs:[],tgts:[],flows:[],queue:[],phase:'build',
     cd:RD.t0+lv('auto')*4,cellT:RD.cell/D.speed*(1+lv('buf')*.12),skips:lv('lib'),placed:0,used:0,proc:0,fast:false,hover:null,floats:[],
-    stats:W2().stats||{fails:0,eff:[],replaced:0,cdBonus:0}};
+    stats:W2().stats||{fails:0,eff:[],replaced:0,cdBonus:0},bonus:[],pend:null,nextEx:7+Math.random()*3,combo:0,lastPl:-9,shake:0,parts:[],rots:0,press:null};
   for(let y=0;y<L.ROWS;y++){G.grid.push([]);for(let x=0;x<L.COLS;x++)G.grid[y].push(null)}
   // lähteet ja kohteet
   const rows=a=>{const s=new Set();while(s.size<a)s.add(rnd(L.ROWS));return[...s]};
@@ -74,6 +75,9 @@ function newRound(){
   }
   // prosessikartoitus purkaa esteitä
   let m=lv('map');for(let y=0;y<L.ROWS&&m>0;y++)for(let x=0;x<L.COLS&&m>0;x++)if(G.grid[y][x]&&G.grid[y][x].block){G.grid[y][x]=null;m--}
+  // datapaketit: lisärahaa, kun tieto kulkee ruudun kautta
+  let nb=r===0?1:Math.min(3,1+Math.ceil(r/2)),tr2=0;
+  while(nb>0&&tr2++<200){const x=1+rnd(L.COLS-2),y=rnd(L.ROWS);if(!G.grid[y][x]&&!G.bonus.some(b=>b.x===x&&b.y===y)){G.bonus.push({x,y,v:Math.round(90*(1+r*.25)*D.cash)});nb--}}
   for(let i=0;i<6;i++)G.queue.push(newPiece());
   api.clearLog();
   if(lv('map'))api.log('ok',$t(`Prosessikartoitus purki ${Math.min(lv('map'),RD.blocks)} manuaalista siirtoa.`,`Process mapping removed ${Math.min(lv('map'),RD.blocks)} manual transfer(s).`));
@@ -89,11 +93,12 @@ function reach(sy,ty){ // onko polku olemassa esteiden ohi
   return false;
 }
 function ctrls(){
-  const c=api.ctrl(`<button id="cGo">${G.phase==='build'?$t('Käynnistä virtaus','Start flow'):$t('Kiihdytä','Speed up')}</button><button id="cSkip" ${G.skips?'':'disabled'}>${$t('Ohita pala','Skip piece')} (${G.skips})</button>`);
+  const c=api.ctrl(`<button id="cRot" aria-label="${$t('Käännä seuraava pala','Rotate next piece')}">⟳ ${$t('Käännä','Rotate')}</button><button id="cGo">${G.phase==='build'?$t('Käynnistä','Start flow'):$t('Kiihdytä','Speed up')}</button><button id="cSkip" ${G.skips?'':'disabled'}>${$t('Ohita','Skip')} (${G.skips})</button>`);
   c.querySelector('#cGo').onclick=()=>{if(G.phase==='build')startFlow(true);else{G.fast=!G.fast;c.querySelector('#cGo').classList.toggle('on',G.fast)}};
-  c.querySelector('#cSkip').onclick=skip;
+  c.querySelector('#cSkip').onclick=skip;c.querySelector('#cRot').onclick=rotNext;
   const fc=R.fitCanvas(api,G.L.W,G.L.H);G.x=fc.x;G.sc=fc.sc;
 }
+function rotNext(){if(!G||!running)return;G.queue[0]=ROT[G.queue[0]];SFX.shield()}
 function skip(){if(!G||G.skips<=0||!running)return;G.skips--;G.queue.shift();G.queue.push(newPiece());SFX.buy();api.log('info',$t('Integraatiokirjastosta valittiin toinen ratkaisu.','Picked another option from the integration library.'));ctrls()}
 function startFlow(manual){
   if(G.phase!=='build')return;G.phase='flow';
@@ -106,7 +111,9 @@ function loop(now){
   if(!running)return;const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);if(running){draw();raf=requestAnimationFrame(loop)}
 }
 function update(dt){
-  G.t+=dt;G.floats=G.floats.filter(f=>(f.l-=dt)>0);
+  G.t+=dt;G.floats=G.floats.filter(f=>(f.l-=dt)>0);G.shake=Math.max(0,G.shake-dt);
+  G.parts=G.parts.filter(p=>(p.l-=dt)>0);for(const p of G.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=160*dt}
+  if(G.r>=1)excelEvent(dt);
   if(G.phase==='build'){G.cd-=dt;if(G.cd<=0)startFlow(false)}
   else{
     const sp=G.fast?3.2:1;
@@ -117,10 +124,22 @@ function update(dt){
   if(Math.random()<dt/25)api.log('info',HUMOR[rnd(HUMOR.length)]);
   hud();
 }
+function excelEvent(dt){
+  const L=G.L;
+  if(G.pend){G.pend.t-=dt;if(G.pend.t<=0){const {x,y}=G.pend;G.pend=null;
+      if(!G.grid[y][x]&&!G.flows.some(f=>!f.done&&f.x===x&&f.y===y)){G.grid[y][x]={block:true};G.bonus=G.bonus.filter(b=>!(b.x===x&&b.y===y));G.shake=.25;SFX.hit();api.log('warn',$t('Uusi Excel-siirto ilmestyi kentälle.','A new spreadsheet transfer appeared on the field.'))}}
+    return}
+  G.nextEx-=dt;if(G.nextEx>0)return;G.nextEx=Math.max(5,9-G.r)+Math.random()*3;
+  for(let i=0;i<40;i++){const x=1+rnd(L.COLS-2),y=rnd(L.ROWS);if(G.grid[y][x]||G.bonus.some(b=>b.x===x&&b.y===y))continue;
+    if(G.flows.some(f=>!f.done&&Math.abs(f.x-x)+Math.abs(f.y-y)<2))continue;
+    G.grid[y][x]={block:true};const ok=G.srcs.every((s,k)=>reach(s.y,G.tgts[k].y));G.grid[y][x]=null;if(!ok)continue;
+    G.pend={x,y,t:2.6,max:2.6};SFX.warn();api.log('warn',$t('Joku avaa Exceliä. Rakenna vilkkuvaan ruutuun ennen kuin se jumittuu.','Someone is opening a spreadsheet. Build on the flashing tile before it locks.'));return}
+}
+function burst(px,py,col,n=14){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<n;i++){const a=Math.random()*6.28,v=50+Math.random()*120;G.parts.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,l:.7,c:col})}}
 function advance(f){
   const L=G.L,[dx,dy]=DXY[f.exit],nx=f.x+dx,ny=f.y+dy,ent=OPP[f.exit];
   const tg=G.tgts.find(t=>t.x===nx&&t.y===ny);
-  if(tg){if(tg.pair===f.pair&&ent===W){f.done=true;f.x=nx;f.y=ny;const b=Math.round(250*(1+G.r*.2)*G.D.cash);SAVE.cash+=b;api.log('ok',`${R.C.log.integrationOk} ${lb(G.RD.pairs[f.pair][1])} → ${lb(G.RD.pairs[f.pair][2])}, bonus ${eur(b)}.`);SFX.win();return}
+  if(tg){if(tg.pair===f.pair&&ent===W){f.done=true;f.x=nx;f.y=ny;burst((nx+.5)*S_,(ny+.5)*S_,PCOL[f.pair],26);const b=Math.round(250*(1+G.r*.2)*G.D.cash);SAVE.cash+=b;api.log('ok',`${R.C.log.integrationOk} ${lb(G.RD.pairs[f.pair][1])} → ${lb(G.RD.pairs[f.pair][2])}, bonus ${eur(b)}.`);SFX.win();return}
     return leak($t(`Tieto päätyi väärään järjestelmään (${tg.label})`,`Data ended up in the wrong system (${tg.label})`))}
   if(nx<1||ny<0||ny>=L.ROWS||nx>L.COLS-2)return leak($t('Putki päättyi kentän reunaan','The pipe ran into the edge of the field'));
   const c=G.grid[ny][nx];
@@ -133,9 +152,11 @@ function advance(f){
   c.fill=c.fill||[];c.fill.push({pair:f.pair,entry:ent,exit:exitOf(c.type,ent)});
   f.x=nx;f.y=ny;f.entry=ent;f.exit=exitOf(c.type,ent);
   const v=Math.round(30*(1+G.r*.15)*G.D.cash);SAVE.cash+=v;G.proc++;G.floats.push({x:(nx+.5)*S_+G.L.qW,y:ny*S_+G.L.qH+10,t:'+'+v+' €',l:.9});SFX.coin();
+  const bi=G.bonus.findIndex(b=>b.x===nx&&b.y===ny);if(bi>=0){const b=G.bonus.splice(bi,1)[0];SAVE.cash+=b.v;G.floats.push({x:(nx+.5)*S_+G.L.qW,y:ny*S_+G.L.qH-14,t:$t('Datapaketti','Data packet')+' +'+b.v+' €',l:1.4,big:1});burst((nx+.5)*S_,(ny+.5)*S_,'#E5B65D',18);SFX.win()}
+  G.cellT*=.985; // virta kiihtyy, mitä pidemmälle se pääsee
 }
 function leak(why){
-  running=false;G.stats.fails++;W2().stats=G.stats;SAVE.cash=G.cash0;R.persist();SFX.hit();R.track('round_fail',{world:2,round:G.r+1});
+  G.shake=.4;running=false;G.stats.fails++;W2().stats=G.stats;SAVE.cash=G.cash0;R.persist();SFX.hit();R.track('round_fail',{world:2,round:G.r+1});
   draw();
   R.showPanel(`<div class="kick">CONNECT · ${$t('Prosessi','Process')} ${G.r+1}/5</div><h2>${$t('Tieto vuoti käsityöksi','Data leaked into manual work')}</h2><p>${why}. ${$t('Joku joutuu nyt siirtämään tiedot käsin. Kassa palautuu prosessin alun tilanteeseen.','Someone now has to move the data by hand. Your cash resets to the start of the process.')}</p><p class="small">${$t('Vinkki: rakenna putki ensin valmiiksi ja käynnistä virtaus vasta sitten. Ohita sopimattomat palat integraatiokirjastolla.','Tip: finish the pipe first and only then start the flow. Skip pieces that don’t fit with the integration library.')}</p><div class="row"><button class="btn" id="again">${$t('Yritä uudelleen','Try again')}</button><button class="btn ghost" id="hbx">${$t('Päävalikkoon','Main menu')}</button></div>`);
   $('#again').onclick=()=>{R.hidePanel();newRound()};$('#hbx').onclick=R.toHub;
@@ -176,19 +197,28 @@ function pause(){running=false;R.showPanel(`<div class="kick">${$t('Tauko','Paus
 
 // ---------- syöte ----------
 function cellAt(e){const r=api.cv.getBoundingClientRect(),lx=(e.clientX-r.left)/G.sc-G.L.qW,ly=(e.clientY-r.top)/G.sc-G.L.qH;return[Math.floor(lx/S_),Math.floor(ly/S_)]}
-function place(x,y){
+function place(x,y,long){
   const L=G.L;if(x<1||x>L.COLS-2||y<0||y>=L.ROWS)return;
   const c=G.grid[y][x];if(c&&(c.block||c.fill))return;
   if(G.flows.some(f=>!f.done&&f.x===x&&f.y===y))return;
+  if(c&&!long){c.type=ROT[c.type];G.rots++;SFX.shield();return} // napautus kääntää
   if(c){const cost=Math.round((lv('api')?20:40)/G.D.cash);SAVE.cash=Math.max(0,SAVE.cash-cost);G.stats.replaced++;G.placed--;api.log('warn',$t(`Rakennettiin uudelleen. Kustannus ${eur(cost)}.`,`Rebuilt. Cost ${eur(cost)}.`))}
   G.grid[y][x]={type:G.queue.shift()};G.queue.push(newPiece());G.placed++;SFX.buy();
+  if(G.pend&&G.pend.x===x&&G.pend.y===y){G.pend=null;const v=Math.round(40*G.D.cash);SAVE.cash+=v;G.floats.push({x:(x+.5)*S_+L.qW,y:y*S_+L.qH,t:$t('Ehdit ensin','Just in time')+' +'+v+' €',l:1.2,big:1});api.log('ok',$t('Ehdit ensin. Excel jäi avaamatta.','Just in time. The spreadsheet stayed closed.'))}
+  // nopea rakentaminen kasvattaa sarjaa
+  G.combo=G.t-G.lastPl<1.6?Math.min(5,G.combo+1):0;G.lastPl=G.t;
+  if(G.combo>=2){const v=G.combo*5;SAVE.cash+=v;G.floats.push({x:(x+.5)*S_+L.qW,y:y*S_+L.qH-4,t:`x${G.combo} +${v} €`,l:.8})}
 }
-addEventListener('pointerdown',e=>{if(!G||!running||e.target!==api.cv)return;const [x,y]=cellAt(e);place(x,y)});
+function inQueue(e){const r=api.cv.getBoundingClientRect(),lx=(e.clientX-r.left)/G.sc,ly=(e.clientY-r.top)/G.sc;return G.L.land?lx<G.L.qW&&ly<S_*1.3:ly<G.L.qH&&lx<S_*1.3}
+addEventListener('pointerdown',e=>{if(!G||!running||e.target!==api.cv)return;if(inQueue(e))return rotNext();const [x,y]=cellAt(e);G.press={x,y,t:performance.now()};
+  const c=G.grid[y]&&G.grid[y][x];if(c&&!c.block&&!c.fill){G.press.timer=setTimeout(()=>{if(G.press){place(x,y,true);G.press=null}},520)}else{G.press=null;place(x,y)}});
+addEventListener('pointerup',e=>{if(!G||!G.press)return;clearTimeout(G.press.timer);const {x,y}=G.press;G.press=null;if(running)place(x,y)});
+addEventListener('pointercancel',()=>{if(G&&G.press){clearTimeout(G.press.timer);G.press=null}});
 addEventListener('pointermove',e=>{if(!G||e.target!==api.cv)return;G.hover=cellAt(e)});
 addEventListener('keydown',e=>{if(!api||!api.el.classList.contains('on')||$('#ov').classList.contains('on'))return;
   if(e.key==='p'||e.key==='Escape'){running&&pause()}
   if(e.key===' '&&running){e.preventDefault();G.phase==='build'?startFlow(true):(G.fast=!G.fast)}
-  if((e.key==='s'||e.key==='S')&&running)skip()});
+  if((e.key==='s'||e.key==='S')&&running)skip();if((e.key==='r'||e.key==='R')&&running)rotNext()});
 addEventListener('resize',()=>{if(G&&running&&api.el.classList.contains('on')){const L=layout();if(L.land!==G.L.land){running=false;SAVE.cash=G.cash0;intro()}else{const fc=R.fitCanvas(api,G.L.W,G.L.H);G.x=fc.x;G.sc=fc.sc}}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&api.el.classList.contains('on'))pause()});
 
@@ -213,20 +243,24 @@ function draw(){
   x.clearRect(0,0,L.W,L.H);
   // jono
   x.fillStyle='rgba(7,3,28,.88)';x.fillRect(0,0,L.land?L.qW:L.W,L.land?L.H:L.qH);
-  x.fillStyle='#E5B65D';x.font='700 13px Figtree';x.textAlign='left';x.fillText($t('SEURAAVA','NEXT'),L.land?12:10,L.land?24:18);
+  x.fillStyle='#E5B65D';x.font='800 15px Figtree';x.textAlign='left';const nx0=L.land?12:10;x.fillText($t('SEURAAVA','NEXT'),nx0,L.land?22:18);const nw=x.measureText($t('SEURAAVA','NEXT')).width;x.fillStyle='#b9a3a0';x.font='600 13px Figtree';if(L.land)x.fillText($t('napauta: käännä','tap: rotate'),12,S_*1.95+40);else x.fillText($t(' · napauta: käännä',' · tap: rotate'),nx0+nw,18);
   const qn=L.land?5:6;
   for(let i=0;i<qn;i++){const sc=i===0?.95:.62,sz=S_*sc;let px,py;
-    if(L.land){px=(L.qW-sz)/2;py=34+(i===0?0:S_*.95+(i-1)*S_*.72)}else{px=10+(i===0?0:S_*1.05+(i-1)*S_*.75);py=24}
+    if(L.land){px=(L.qW-sz)/2;py=36+(i===0?0:S_*1.25+(i-1)*S_*.72)}else{px=10+(i===0?0:S_*1.12+(i-1)*S_*.75);py=i===0?30:38}
     x.save();x.translate(px,py);x.scale(sc,sc);if(i===0){x.strokeStyle='#E5B65D';x.lineWidth=2/sc;x.strokeRect(2,2,S_-4,S_-4)}drawPiece(x,G.queue[i],0,0,i===0?1:.7);x.restore()}
-  x.save();x.translate(ox,oy);
+  x.save();if(G.shake>0)x.translate((Math.random()-.5)*10*G.shake/.4,(Math.random()-.5)*10*G.shake/.4);x.translate(ox,oy);
   x.fillStyle='rgba(11,6,40,.82)';x.fillRect(0,0,L.COLS*S_,L.ROWS*S_);
   x.fillStyle='rgba(255,201,156,.04)';for(let y=0;y<L.ROWS;y++)for(let c=1;c<L.COLS-1;c++)if((y+c)%2)x.fillRect(c*S_,y*S_,S_,S_);
   x.strokeStyle='rgba(255,201,156,.08)';x.lineWidth=1;x.beginPath();for(let c=1;c<L.COLS;c++){x.moveTo(c*S_,0);x.lineTo(c*S_,L.ROWS*S_)}for(let y=1;y<L.ROWS;y++){x.moveTo(S_,y*S_);x.lineTo((L.COLS-1)*S_,y*S_)}x.stroke();
   // hover
   if(G.hover&&G.phase&&running){const [hx,hy]=G.hover;if(hx>=1&&hx<=L.COLS-2&&hy>=0&&hy<L.ROWS){const c=G.grid[hy][hx];if(!c||(!c.block&&!c.fill)){drawPiece(x,G.queue[0],hx*S_,hy*S_,.35);x.strokeStyle='rgba(229,182,93,.6)';x.strokeRect(hx*S_+1,hy*S_+1,S_-2,S_-2)}}}
+  for(const b of G.bonus){const cx=(b.x+.5)*S_,cy=(b.y+.5)*S_,s=12+2*Math.sin(G.t*4);x.save();x.translate(cx,cy);x.rotate(Math.PI/4);x.shadowColor='#E5B65D';x.shadowBlur=14;x.fillStyle='rgba(229,182,93,.85)';x.fillRect(-s/2,-s/2,s,s);x.restore();x.shadowBlur=0;
+    if(!G.grid[b.y][b.x]){x.fillStyle='#E5B65D';x.font='800 12px Figtree';x.textAlign='center';x.fillText('+'+b.v+' €',cx,cy+S_*.38)}}
+  if(G.pend){const p=G.pend,px=p.x*S_,py=p.y*S_,on=Math.sin(G.t*14)>0;x.fillStyle=on?'rgba(220,123,96,.45)':'rgba(220,123,96,.18)';x.fillRect(px+3,py+3,S_-6,S_-6);x.strokeStyle='#DC7B60';x.lineWidth=3;x.strokeRect(px+3,py+3,S_-6,S_-6);
+    x.fillStyle='#DC7B60';x.fillRect(px+3,py+S_-9,(S_-6)*p.t/p.max,5);x.fillStyle='#FFC99C';x.font='800 22px Figtree';x.textAlign='center';x.fillText('!',px+S_/2,py+S_/2+8)}
   for(let y=0;y<L.ROWS;y++)for(let c=0;c<L.COLS;c++){const cell=G.grid[y][c];if(!cell)continue;const px=c*S_,py=y*S_;
     if(cell.block){x.fillStyle=cell.legacy?'rgba(120,100,90,.35)':'rgba(220,123,96,.16)';x.fillRect(px+6,py+6,S_-12,S_-12);x.strokeStyle=cell.legacy?'#8a7a70':'#DC7B60';x.setLineDash([4,3]);x.strokeRect(px+6,py+6,S_-12,S_-12);x.setLineDash([]);
-      x.fillStyle=cell.legacy?'#b9a3a0':'#DC7B60';x.font='700 11px Figtree';x.textAlign='center';x.fillText(cell.legacy?$t('VANHA','LEGACY'):'EXCEL',px+S_/2,py+S_/2-2);x.font='400 10px Figtree';x.fillText(cell.legacy?$t('järjestelmä','system'):$t('käsin','manual'),px+S_/2,py+S_/2+11);continue}
+      x.fillStyle=cell.legacy?'#b9a3a0':'#DC7B60';x.font='800 13px Figtree';x.textAlign='center';x.fillText(cell.legacy?$t('VANHA','LEGACY'):'EXCEL',px+S_/2,py+S_/2-1);x.font='600 11px Figtree';x.fillText(cell.legacy?$t('järj.','system'):$t('käsin','manual'),px+S_/2,py+S_/2+13);continue}
     drawPiece(x,cell.type,px,py);
     if(cell.fill)for(const f of cell.fill){const fl=G.flows.find(q=>q.pair===f.pair&&q.x===c&&q.y===y&&!q.done&&q.entry===f.entry);x.shadowColor=PCOL[f.pair];x.shadowBlur=10;seg(x,px,py,f.entry,f.exit,S_*.16,PCOL[f.pair],fl?fl.prog:1);x.shadowBlur=0}
   }
@@ -234,13 +268,14 @@ function draw(){
   const box=(o,isSrc)=>{const px=o.x*S_,py=o.y*S_,col=PCOL[o.pair];
     x.fillStyle='rgba(22,15,58,.95)';x.strokeStyle=col;x.lineWidth=2;R.rr(x,px+4,py+8,S_-8,S_-16,8);x.fill();x.stroke();
     x.fillStyle=col;x.fillRect(isSrc?px+S_-6:px,py+S_/2-7,6,14);
-    x.font='800 11px Figtree';x.textAlign='center';x.fillStyle='#f6e7da';const words=o.label.split(' ');words.forEach((w,i)=>x.fillText(w,px+S_/2,py+S_/2+4+(i-(words.length-1)/2)*12));
+    const words=o.label.split(' ');const fs=Math.max(...words.map(w=>w.length))>8?11:13;x.font=`800 ${fs}px Figtree`;x.textAlign='center';x.fillStyle='#f6e7da';words.forEach((w,i)=>x.fillText(w,px+S_/2,py+S_/2+4+(i-(words.length-1)/2)*(fs+1)));
     if(isSrc&&G.phase==='build'){x.globalAlpha=.4+.4*Math.sin(G.t*6);x.strokeStyle=col;x.strokeRect(px+1,py+4,S_-2,S_-8);x.globalAlpha=1}};
   G.srcs.forEach(s=>box(s,true));G.tgts.forEach(t=>box(t,false));
   // lähdön virta
   for(const f of G.flows)if(f.x===0&&!f.done){x.strokeStyle=PCOL[f.pair];x.lineWidth=S_*.16;x.beginPath();x.moveTo(S_-6,f.y*S_+S_/2);x.lineTo(S_-6+6*f.prog,f.y*S_+S_/2);x.stroke()}
   if(G.phase==='build'){const tx=$t(`Virtaus alkaa ${Math.ceil(G.cd)} s`,`Flow starts in ${Math.ceil(G.cd)} s`);x.font='800 15px Figtree';const tw=x.measureText(tx).width+24;x.fillStyle='rgba(7,3,28,.85)';R.rr(x,L.COLS*S_/2-tw/2,-2,tw,24,8);x.fill();x.fillStyle='#E5B65D';x.textAlign='center';x.fillText(tx,L.COLS*S_/2,15)}
-  x.textAlign='center';x.font='800 14px Figtree';for(const f of G.floats){x.globalAlpha=Math.min(1,f.l*1.6);x.fillStyle='#E5B65D';x.fillText(f.t,f.x-ox,f.y-oy-(0.9-f.l)*24)}x.globalAlpha=1;
+  x.textAlign='center';for(const f of G.floats){x.font=f.big?'800 18px Figtree':'800 15px Figtree';x.globalAlpha=Math.min(1,f.l*1.6);x.fillStyle='#E5B65D';x.strokeStyle='rgba(7,3,28,.9)';x.lineWidth=4;x.strokeText(f.t,f.x-ox,f.y-oy-(0.9-f.l)*24);x.fillText(f.t,f.x-ox,f.y-oy-(0.9-f.l)*24)}x.globalAlpha=1;
+  for(const p of G.parts){x.globalAlpha=Math.min(1,p.l*1.6);x.fillStyle=p.c;x.fillRect(p.x-2.5,p.y-2.5,5,5)}x.globalAlpha=1;
   x.restore();
 }
 R.worlds.w2={start,stop};
