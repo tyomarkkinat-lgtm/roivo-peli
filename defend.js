@@ -58,10 +58,13 @@ function intro(){
   $('#rl').onclick=()=>R.rules('w4',intro);
   $('#go').onclick=()=>{R.hidePanel();newGame()};$('#toHub').onclick=R.toHub;
 }
-function layout(){const st=api.stage,land=st.clientWidth>=st.clientHeight*.85;return land?{land,W:980,H:560}:{land,W:540,H:900}}
+function layout(){const st=api.stage,sw=st.clientWidth||360,sh=st.clientHeight||600,land=sw>=700&&sw>=sh*.85;
+  if(land)return{land,W:980,H:560};
+  // puhelin: kenttä sovitetaan ruudun muotoon, jotta tekstit pysyvät luettavina
+  const W=400,H=Math.max(480,Math.min(900,Math.round(W*(sh-12)/Math.max(1,sw-12))));return{land,W,H}}
 function pos(i,p){const L=G.L;
   if(L.land){const x0=150,x1=960,top=36,lh=(L.H-top-14)/4;return[x0+p*(x1-x0),top+lh*i+lh/2]}
-  const y0=780,y1=40,lw=(L.W-20)/4;return[10+lw*i+lw/2,y0-p*(y0-y1)]}
+  const y0=L.H-118,y1=36,lw=(L.W-20)/4;return[10+lw*i+lw/2,y0-p*(y0-y1)]}
 function laneSize(){return G.L.land?(G.L.H-50)/4:(G.L.W-20)/4}
 function newGame(){
   const D=DIFF[SAVE.diff],min=Math.round(2600*D.cash);
@@ -90,7 +93,7 @@ function ctrls(){
     (G.phase==='build'?`<button id="wv">${$t('Aloita aalto','Start wave')} ${G.wave+1}</button>`:''));
   c.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{G.sel=b.dataset.k;api.log('info',`${TW[G.sel].name}: ${TW[G.sel].desc} Roivo: ${R.C.svc.w4[G.sel]}.`);ctrls()});
   const wv=c.querySelector('#wv');if(wv)wv.onclick=startWave;
-  const fc=R.fitCanvas(api,G.L.W,G.L.H);G.x=fc.x;G.sc=fc.sc;
+  G.L=layout();const fc=R.fitCanvas(api,G.L.W,G.L.H);G.x=fc.x;G.sc=fc.sc;
   const s=c.querySelector('#sell');if(s){s.onclick=()=>{const t=G.towers[G.pick];SAVE.cash+=Math.round(price(t.k)*.5);G.towers.splice(G.pick,1);G.pick=null;SFX.buy();ctrls()};c.querySelector('#cx').onclick=()=>{G.pick=null;ctrls()}}
 }
 function startWave(){
@@ -197,7 +200,7 @@ addEventListener('pointerdown',e=>{if(!G||!running||!api||e.target!==api.cv)retu
 addEventListener('keydown',e=>{if(!api||!api.el.classList.contains('on')||$('#ov').classList.contains('on'))return;
   if((e.key==='p'||e.key==='Escape')&&running)pause();if(e.key===' '&&running&&G.phase==='build'){e.preventDefault();startWave()}
   const n=+e.key;if(n>=1&&n<=6){G.sel=Object.keys(TW)[n-1];G.pick=null;ctrls()}});
-addEventListener('resize',()=>{if(G&&api&&api.el.classList.contains('on')){const L=layout();if(L.land!==G.L.land){G.L=L}const fc=R.fitCanvas(api,G.L.W,G.L.H);G.x=fc.x;G.sc=fc.sc;if(!running)draw()}});
+addEventListener('resize',()=>{if(G&&api&&api.el.classList.contains('on')){G.L=layout();const fc=R.fitCanvas(api,G.L.W,G.L.H);G.x=fc.x;G.sc=fc.sc;if(!running)draw()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&api.el.classList.contains('on'))pause()});
 
 // ---------- piirto ----------
@@ -220,7 +223,7 @@ function draw(){
     x.fillStyle='#FFC99C';x.font='700 13px Figtree';x.textAlign='center';
     if(L.land){x.fillStyle='rgba(22,15,58,.95)';R.rr(x,10,ay-ls*.38,130,ls*.76,10);x.fill();x.strokeStyle=G.companyHit>0?'#DC7B60':'rgba(255,201,156,.4)';x.stroke();
       drawBuilding(x,40,ay+ls*.2,l);x.fillStyle='#FFC99C';x.fillText(LANES[l],95,ay+4)}
-    else{x.fillStyle='rgba(22,15,58,.95)';R.rr(x,ax-ls*.44,795,ls*.88,90,10);x.fill();x.strokeStyle=G.companyHit>0?'#DC7B60':'rgba(255,201,156,.4)';x.stroke();drawBuilding(x,ax-10,860,l);x.fillStyle='#FFC99C';x.fillText(LANES[l],ax,815)}
+    else{x.fillStyle='rgba(22,15,58,.95)';R.rr(x,ax-ls*.46,L.H-100,ls*.92,92,10);x.fill();x.strokeStyle=G.companyHit>0?'#DC7B60':'rgba(255,201,156,.4)';x.stroke();drawBuilding(x,ax,L.H-14,l);x.fillStyle='#FFC99C';x.font='800 14px Figtree';x.fillText(LANES[l],ax,L.H-80)}
   }
   // tornit
   G.towers.forEach((t,i)=>{const [cx,cy]=pos(t.lane,t.p),T=TW[t.k];
