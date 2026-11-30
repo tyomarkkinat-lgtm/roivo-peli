@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>ROIVO Business Survival</title>
-<meta name="description" content="Miten hyvin johdat yrityksesi IT:tä? Neljä pelimaailmaa: tietoturva, integraatiot, IT-kustannukset ja IT-johtaminen. Pelaa selaimessa.">
+<meta name="description" content="Miten hyvin johdat yrityksesi IT:tä? Viisi pelimaailmaa: tietoturva, integraatiot, IT-kustannukset, IT-johtaminen ja toimitusketju. Pelaa selaimessa.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ROIVO Business Survival">
-<meta property="og:description" content="Miten hyvin johdat yrityksesi IT:tä? Neljä pelimaailmaa selaimessa. Roivo, IT-johtamisen asiantuntijatalo.">
+<meta property="og:description" content="Miten hyvin johdat yrityksesi IT:tä? Viisi pelimaailmaa selaimessa. Roivo, IT-johtamisen asiantuntijatalo.">
 <meta property="og:image" content="https://tyomarkkinat-lgtm.github.io/roivo-peli/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -267,10 +267,10 @@ const LEVELS=$t(['Reaktiivinen','Rakenteilla','Hallittu','Johdettu','Strateginen
 
 // ---------- tallennus ----------
 const wfresh=(best=0)=>({round:0,done:false,up:{},score:0,best,stats:null});
-const fresh=()=>({diff:'it',cash:0,w1:wfresh(),w2:wfresh(),w3:wfresh(),w4:wfresh()});
+const fresh=()=>({diff:'it',cash:0,w1:wfresh(),w2:wfresh(),w3:wfresh(),w4:wfresh(),w5:wfresh()});
 let SAVE;
 try{SAVE=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){SAVE=fresh()}
-for(const k of ['w2','w3','w4'])SAVE[k]=SAVE[k]||wfresh();
+for(const k of ['w2','w3','w4','w5'])SAVE[k]=SAVE[k]||wfresh();
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(SAVE))}catch(e){}};
 const $=s=>document.querySelector(s);
 const eur=n=>LANG==='en'?(n<0?'−':'')+'€'+num(Math.abs(n)):num(n)+' €';
@@ -282,16 +282,18 @@ const SFX={coin:()=>beep(880,.07,'square',.04,300),shield:()=>beep(520,.15,'tria
 
 // ---------- HUB ----------
 // Julkaisupäivät: null = auki heti. Maailma aukeaa päivän alkaessa pelaajan omaa kelloa käyttäen.
-const RELEASE={w1:null,w2:'2026-12-11',w3:'2026-12-18',w4:'2026-12-22'};
+// 'tulossa' = kiinni, julkaisupäivää ei ole vielä päätetty. Testitilassa (?testi) kaikki maailmat ovat auki.
+const RELEASE={w1:null,w2:'2026-12-11',w3:'2026-12-18',w4:'2026-12-22',w5:'tulossa'};
 const WORLDS=[
   {k:'w1',n:'01',name:'Survive',sub:$t('Selviydy IT-uhista','Survive the IT threats'),img:'survive',min:'12 min',rounds:5,unit:$t('Kierros','Round')},
   {k:'w2',n:'02',name:'Connect',sub:$t('Laita tieto liikkumaan','Get the data moving'),img:'connect',min:'13 min',rounds:5,unit:$t('Prosessi','Process')},
   {k:'w3',n:'03',name:'Optimize',sub:$t('Hallitse IT-kustannuksia','Control IT costs'),img:'optimize',min:'15 min',rounds:5,unit:$t('Kierros','Round')},
-  {k:'w4',n:'04',name:'Defend & Grow',sub:$t('Rakenna kestävä yritys','Build a resilient company'),img:'town',min:'20 min',rounds:8,unit:$t('Aalto','Wave')}
+  {k:'w4',n:'04',name:'Defend & Grow',sub:$t('Rakenna kestävä yritys','Build a resilient company'),img:'town',min:'20 min',rounds:8,unit:$t('Aalto','Wave')},
+  {k:'w5',n:'05',name:'Deliver',sub:$t('Pidä tilaukset liikkeessä','Keep orders moving'),img:'deliver',min:'18 min',rounds:4,unit:$t('Viikko','Week')}
 ];
 const NOW=()=>DEV&&DEV.pvm?new Date(DEV.pvm+'T12:00:00'):new Date();
-const isOpen=k=>(DEV&&!DEV.pvm)||!RELEASE[k]||NOW()>=new Date(RELEASE[k]+'T00:00:00');
-const relDay=k=>new Date(RELEASE[k]+'T12:00:00').toLocaleDateString(NUM,LANG==='en'?{day:'numeric',month:'long'}:{day:'numeric',month:'numeric'});
+const isOpen=k=>(DEV&&!DEV.pvm)||!RELEASE[k]||(RELEASE[k]!=='tulossa'&&NOW()>=new Date(RELEASE[k]+'T00:00:00'));
+const relDay=k=>RELEASE[k]==='tulossa'?$t('myöhemmin','later'):new Date(RELEASE[k]+'T12:00:00').toLocaleDateString(NUM,LANG==='en'?{day:'numeric',month:'long'}:{day:'numeric',month:'numeric'});
 function renderHub(){
   document.querySelectorAll('.diff .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===SAVE.diff));
   $('#diffnote').textContent=C.hub.diffHint+' '+DIFF[SAVE.diff].note;
@@ -920,5 +922,7 @@ if(DEV){const b=document.createElement('div');b.id='devbar';b.setAttribute('role
 <script src="connect.js"></script>
 <script src="optimize.js"></script>
 <script src="defend.js"></script>
+<script src="deliver-model.js"></script>
+<script src="deliver.js"></script>
 </body>
 </html>

@@ -59,7 +59,12 @@ window.RBS_CONTENT_EN={
     {topic:'Investments',text:'Define what an IT investment should achieve before you buy it.',w:['w3','w4']},
     {topic:'Skills',text:'Who knows the system if its main administrator leaves?',w:['w2','w4']},
     {topic:'Systems',text:'Does every critical system have a named owner?',w:['w1','w2']},
-    {topic:'Development',text:'How much of your IT budget goes into developing the business?',w:['w3','w4']}
+    {topic:'Development',text:'How much of your IT budget goes into developing the business?',w:['w3','w4']},
+    {topic:'Bottleneck',text:'How many hours a week does your company spend checking the same information by hand?',w:['w5']},
+    {topic:'Licences',text:'Which features of your current licences does nobody use?',w:['w5']},
+    {topic:'Preparedness',text:'Have you agreed how orders are handled if your ERP system is down for two days?',w:['w5']},
+    {topic:'Security',text:'A convincing message tells you nothing about its sender. Check the address and the request before you act.',w:['w5']},
+    {topic:'Ownership',text:'When a rollout has two parties, which one owns the schedule?',w:['w5']}
   ],
 
   log:{
@@ -78,7 +83,8 @@ window.RBS_CONTENT_EN={
     w1:{sec:'Security and resilience',bak:'Security and resilience',edu:'AI and productivity',auto:'AI and productivity',view:'IT360 assessment'},
     w2:{auto:'AI and productivity',map:'IT360 assessment',lib:'AI and productivity',buf:'Security and resilience',api:'Fractional CIO'},
     w3:{comp:'IT procurement',arch:'IT360 assessment',debt:'Fractional CIO',cloud:'IT procurement',auto:'AI and productivity'},
-    w4:{sec:'Security and resilience',auto:'AI and productivity',bak:'Security and resilience',edu:'AI and productivity',lead:'Fractional CIO',comp:'IT procurement'}
+    w4:{sec:'Security and resilience',auto:'AI and productivity',bak:'Security and resilience',edu:'AI and productivity',lead:'Fractional CIO',comp:'IT procurement'},
+    w5:{kaappi:'IT contract management',pulssi:'IT pulse'}
   },
 
   result:{
@@ -173,7 +179,23 @@ window.RBS_CONTENT_EN={
         ['price','Price rise','Passes through defences. Only procurement stops it.'],
         ['e_boss','Major cyber incident','The main threat of the final wave.']
       ],
-      extra:'Earlier worlds matter: security upgrades in Survive strengthen Security, finishing Connect raises Automation income and finishing Optimize lowers prices.'}
+      extra:'Earlier worlds matter: security upgrades in Survive strengthen Security, finishing Connect raises Automation income and finishing Optimize lowers prices.'},
+    w5:{name:'Deliver',
+      idea:'You run a machine shop for four weeks. Orders only get done as fast as the slowest step allows. This world shows how IT affects the supply chain: bottlenecks, licences, ownership and preparedness.',
+      goal:'Cash stays positive at the end of every week and at least 90% of the new customer’s orders ship on time. Points come from deliveries and final cash. Three stars need a near-perfect plan.',
+      fail:'The game does not stop mid-month. If cash goes negative or the new customer’s orders are late, you miss the goal. The same numbers and the same incident return when you replay.',
+      desktop:'Click stations and panels. Move work hours with − and +. Run the week when your decisions are ready.',
+      mobile:'Tap stations and panels. Move work hours with − and +. Run the week when your decisions are ready.',
+      legend:[
+        ['flow','Stations','Checking, machines, and quality and packing. Weekly deliveries equal the slowest station. Tap a station to assess it.'],
+        ['skill','Work hours','Checking, packing and customer service share 60 hours a week. Hours taken from customer service leave messages waiting.'],
+        ['bolt','Development hours','8 hours a week for rollouts and practice. The benefit often arrives the following week.'],
+        ['contract','Contract cabinet','Licences, vendors and customer contracts. It holds information you will not find anywhere else.'],
+        ['e_phish','Inbox','Some messages are genuine and needed, some are scams. Clicking a scam does not show right away.'],
+        ['outage','Incident','In week 3 the system is down. Preparation and earlier choices decide what it costs.'],
+        ['price','Contract penalty','A late weekly delivery to a contract customer costs a penalty.']
+      ],
+      extra:'The game is deterministic: the same decision always gives the same result. When you replay, you see last run’s deliveries.'}
   },
   cardTagline:'IT leadership consultancy'
 };

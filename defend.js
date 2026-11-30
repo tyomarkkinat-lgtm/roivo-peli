@@ -161,7 +161,7 @@ function fail(){
 }
 function finish(){
   const w=W4();w.done=true;w.best=Math.max(w.best||0,w.score);w.stats=G.stats;R.track('world_complete',{world:4,score:w.score,mins:Math.round((w.time||0)/60)});
-  const all=['w1','w2','w3','w4'].every(k=>SAVE[k].done);if(all)R.track('game_complete');R.persist();
+  const all=['w1','w2','w3','w4','w5'].every(k=>SAVE[k]&&SAVE[k].done);if(all)R.track('game_complete');R.persist();
   const s=G.stats,avg=s.waves.length?s.waves.reduce((a,b)=>a+b,0)/s.waves.length:50;
   const kinds=Object.keys(s.built).length;
   const v=avg*.45+Math.max(0,100-s.fails*12)*.25+Math.min(6,kinds)/6*100*.3,idx=v<35?0:v<50?1:v<65?2:v<80?3:4;

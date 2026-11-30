@@ -47,7 +47,7 @@ window.RBS_CONTENT={
   },
 
   // ---------- Roivo Notes ----------
-  // w = pelimaailmat, joissa note sopii näytettäväksi (w1 Survive, w2 Connect, w3 Optimize, w4 Defend & Grow)
+  // w = pelimaailmat, joissa note sopii näytettäväksi (w1 Survive, w2 Connect, w3 Optimize, w4 Defend & Grow, w5 Deliver)
   notes:[
     {topic:'Tietoturva',text:'Milloin yrityksessäsi on viimeksi testattu palautumista järjestelmäkatkoksesta?',w:['w1','w4']},
     {topic:'Tekoäly',text:'Tekoälylisenssin hankkiminen vie minuutteja. Työtapojen muuttaminen vaatii johtamista.',w:['w2','w4']},
@@ -67,7 +67,12 @@ window.RBS_CONTENT={
     {topic:'Investoinnit',text:'Määrittele IT-investoinnin tavoiteltu hyöty ennen hankintaa.',w:['w3','w4']},
     {topic:'Osaaminen',text:'Kuka tuntee järjestelmän, jos sen pääkäyttäjä lähtee?',w:['w2','w4']},
     {topic:'Järjestelmät',text:'Onko jokaisella tärkeällä järjestelmällä nimetty vastuuhenkilö?',w:['w1','w2']},
-    {topic:'Kehittäminen',text:'Kuinka paljon IT-budjetistasi käytetään toiminnan kehittämiseen?',w:['w3','w4']}
+    {topic:'Kehittäminen',text:'Kuinka paljon IT-budjetistasi käytetään toiminnan kehittämiseen?',w:['w3','w4']},
+    {topic:'Pullonkaula',text:'Kuinka monta tuntia viikossa yrityksessäsi kuluu saman tiedon tarkistamiseen käsin?',w:['w5']},
+    {topic:'Lisenssit',text:'Mitä ominaisuuksia nykyiset lisenssisi sisältävät, joita kukaan ei käytä?',w:['w5']},
+    {topic:'Varautuminen',text:'Onko sovittu, miten tilaukset hoidetaan, jos toiminnanohjausjärjestelmä on poissa kaksi päivää?',w:['w5']},
+    {topic:'Tietoturva',text:'Uskottava viesti ei kerro lähettäjästä mitään. Tarkista osoite ja pyyntö ennen kuin toimit.',w:['w5']},
+    {topic:'Vastuut',text:'Kun käyttöönotossa on kaksi osapuolta, kumpi vastaa aikataulusta?',w:['w5']}
   ],
 
   // ---------- ROIVO SYSTEM LOG ----------
@@ -90,7 +95,8 @@ window.RBS_CONTENT={
     w1:{sec:'Tietoturva ja varautuminen',bak:'Tietoturva ja varautuminen',edu:'Tekoäly ja tuottavuus',auto:'Tekoäly ja tuottavuus',view:'IT360-kartoitus'},
     w2:{auto:'Tekoäly ja tuottavuus',map:'IT360-kartoitus',lib:'Tekoäly ja tuottavuus',buf:'Tietoturva ja varautuminen',api:'IT-johtaja palveluna'},
     w3:{comp:'IT-kilpailutukset',arch:'IT360-kartoitus',debt:'IT-johtaja palveluna',cloud:'IT-kilpailutukset',auto:'Tekoäly ja tuottavuus'},
-    w4:{sec:'Tietoturva ja varautuminen',auto:'Tekoäly ja tuottavuus',bak:'Tietoturva ja varautuminen',edu:'Tekoäly ja tuottavuus',lead:'IT-johtaja palveluna',comp:'IT-kilpailutukset'}
+    w4:{sec:'Tietoturva ja varautuminen',auto:'Tekoäly ja tuottavuus',bak:'Tietoturva ja varautuminen',edu:'Tekoäly ja tuottavuus',lead:'IT-johtaja palveluna',comp:'IT-kilpailutukset'},
+    w5:{kaappi:'IT-sopimusten hallinta',pulssi:'IT-pulssi'}
   },
 
   // ---------- tulossivu ----------
@@ -190,7 +196,23 @@ window.RBS_CONTENT={
         ['price','Hinnannousu','Kulkee suojausten läpi. Vain kilpailutus pysäyttää sen.'],
         ['e_boss','Laaja kyberhäiriö','Viimeisen aallon pääuhka.']
       ],
-      extra:'Aiemmat maailmat vaikuttavat: Surviven tietoturvainvestoinnit tehostavat Tietoturvaa, läpäisty Connect nostaa Automaation tuottoa ja läpäisty Optimize laskee hintoja.'}
+      extra:'Aiemmat maailmat vaikuttavat: Surviven tietoturvainvestoinnit tehostavat Tietoturvaa, läpäisty Connect nostaa Automaation tuottoa ja läpäisty Optimize laskee hintoja.'},
+    w5:{name:'Deliver',
+      idea:'Johdat konepajaa neljä viikkoa. Tilauksia valmistuu vain sen verran kuin hitain vaihe sallii. Maailma kuvaa IT:n vaikutusta toimitusketjuun: pullonkaulaa, lisenssejä, vastuita ja varautumista.',
+      goal:'Kassa pysyy plussalla joka viikon lopussa ja vähintään 90 % uuden asiakkaan tilauksista lähtee ajallaan. Pisteet tulevat toimituksista ja loppukassasta. Kolme tähteä vaatii lähes parhaan ratkaisun.',
+      fail:'Peli ei pääty kesken kuun. Jos kassa menee miinukselle tai uuden asiakkaan tilaukset myöhästyvät, tavoite jää saavuttamatta. Samat luvut ja sama häiriö toistuvat uusintapelissä.',
+      desktop:'Napauta asemia ja paneeleita hiirellä. Siirrä työtunteja painikkeilla − ja +. Aja viikko, kun päätökset ovat valmiit.',
+      mobile:'Napauta asemia ja paneeleita. Siirrä työtunteja painikkeilla − ja +. Aja viikko, kun päätökset ovat valmiit.',
+      legend:[
+        ['flow','Asemat','Tarkistus, koneet sekä laatu ja lavaus. Viikon toimitukset ovat hitaimman aseman verran. Napauttamalla kartoitat aseman.'],
+        ['skill','Työtunnit','Tarkistuksella, lavauksella ja asiakaspalvelulla on yhteensä 60 tuntia viikossa. Asiakaspalvelusta otetut tunnit jättävät viestejä odottamaan.'],
+        ['bolt','Kehitystunnit','8 tuntia viikossa käyttöönottoihin ja harjoitteluun. Hyöty tulee usein vasta seuraavalla viikolla.'],
+        ['contract','Sopimuskaappi','Lisenssit, toimittajat ja asiakassopimukset. Täältä löytyy tietoa, jota muualla ei kerrota.'],
+        ['e_phish','Saapuneet','Osa viesteistä on aitoja ja tarpeellisia, osa huijauksia. Huijauksen klikkaaminen ei näy heti.'],
+        ['outage','Häiriö','Viikolla 3 järjestelmä on poissa. Varautuminen ja aiemmat valinnat ratkaisevat, paljonko häiriö maksaa.'],
+        ['price','Sopimussakko','Sopimusasiakkaan myöhästynyt viikkotoimitus maksaa sakon.']
+      ],
+      extra:'Peli on deterministinen: sama päätös tuottaa aina saman tuloksen. Uusintapelissä näet edellisen kierroksen toimitukset.'}
   },
   cardTagline:'IT-johtamisen asiantuntijatalo'
 };

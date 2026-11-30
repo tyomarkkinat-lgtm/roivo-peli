@@ -9,12 +9,12 @@ ROIVO Business Survival – julkaisuohje
    - Avaa index.html ja kirjoita sama osoite kohtaan: const PLAUSIBLE_DOMAIN='peli.roivo.fi';
    - Plausible laskee käynnit automaattisesti. Lisäksi peli lähettää nämä tapahtumat:
        rbs_open             peli avattu (käynnistysruutu ohitettu)
-       rbs_start            maailma aloitettu (ominaisuus world = 1–4)
+       rbs_start            maailma aloitettu (ominaisuus world = 1–5)
        rbs_continue         keskeneräistä maailmaa jatkettu
        rbs_round_complete   kierros läpäisty (world, round, secs)
        rbs_round_fail       kierros epäonnistui
        rbs_world_complete   maailma läpäisty (world, score, mins)
-       rbs_game_complete    kaikki neljä maailmaa läpäisty
+       rbs_game_complete    kaikki viisi maailmaa läpäisty
        rbs_upgrade          kaupasta ostettu parannus
        rbs_share_copy       jakoteksti kopioitu
        rbs_card_download    tuloskortti ladattu
@@ -23,6 +23,11 @@ ROIVO Business Survival – julkaisuohje
        rbs_cta_pikatesti    pikatestilinkkiä klikattu
        rbs_cta_roivo        roivo.fi-linkkiä klikattu
        rbs_replay           maailma pelattu uudelleen tulossivulta
+       rbs_w5_inspect       Deliver: asema kartoitettu (st = T, S tai K)
+       rbs_w5_cabinet       Deliver: sopimuskaappi avattu
+       rbs_w5_inbox         Deliver: viestiin vastattu (id, a = act/report, legit)
+       rbs_w5_lock          Deliver: viikko ajettu (week, dev, money, T, K, A)
+       rbs_w5_stars         Deliver: tähdet kuun lopussa (0–3)
    - Lisää tapahtumat Plausiblessa kohtaan Goals > Custom event, niin ne näkyvät raportissa.
    - Jos käytössä on Google Tag Manager, samat tapahtumat menevät myös dataLayeriin.
 
@@ -53,3 +58,9 @@ ROIVO Business Survival – julkaisuohje
    - Englanninkielisessä versiossa kaikki toimintakehotteet ohjaavat roivo.fi:hin, koska pikatesti on vain suomeksi.
    - Etusivun alareunassa on kielivalinta (In English / Suomeksi). Avaustapahtuma rbs_open kertoo pelin kielen
      ja selaimen kielen, ja rbs_lang_switch kertoo kielen vaihdosta.
+
+6. Deliver-maailman luvut
+   - Laskentamalli on tiedostossa deliver-model.js (tunnit, kapasiteetit, hinnat, sakot, häiriö).
+   - Kun lukuja muutetaan, aja laskuri:  node tools/deliver-laskuri.js
+     Se käy läpi valintayhdistelmät ja kertoo parhaan reitin, pistejakauman ja huijausten hinnan.
+   - Tähtirajat (STAR2, STAR3) ja Roivon reitti ovat deliver.js-tiedoston alussa. Päivitä ne laskurin tuloksen mukaan.
