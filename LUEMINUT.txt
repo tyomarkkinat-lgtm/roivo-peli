@@ -38,6 +38,7 @@ ROIVO Business Survival – julkaisuohje
 
 4. Julkaisupäivät ja testitila (index.html, kohta HUB)
    - RELEASE: maailmojen julkaisupäivät. Nyt w1 auki, w2 11.12., w3 18.12. ja w4 22.12.2026.
+     w5 (Deliver) on 'tulossa': kiinni ilman päivämäärää, testitilassa auki.
      null = auki heti. Maailma aukeaa päivän alkaessa pelaajan oman kellon mukaan.
    - Testitila kehittäjille ja testaajille:
        .../roivo-peli/?testi                   kaikki maailmat auki

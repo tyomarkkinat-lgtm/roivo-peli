@@ -58,6 +58,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .card.locked .thumb{filter:grayscale(.7) brightness(.5)}
 #devbar{position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#ffd84d;color:#1a1033;font:600 13px/1.3 system-ui,sans-serif;padding:7px 12px;text-align:center}
 #devbar a{color:#1a1033;margin-left:8px;text-decoration:underline}
+#devbar{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:30px}
+body.dev .screen{bottom:30px}body.dev #w-deliver .toast5{margin-bottom:30px}body.dev .hub{padding-bottom:40px}
 .lockbadge{position:absolute;top:10px;right:10px;background:rgba(11,6,40,.85);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--peach)}
 .about{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;justify-content:center;margin:20px auto 0;max-width:900px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:rgba(11,6,40,.78)}
 .about p{margin:0;flex:1 1 100%;font-size:15px;text-align:center}.about b{color:var(--peach)}
@@ -916,8 +918,8 @@ window.RBS={$t,LANG,num,pc,rules,rulesFirst,C,note,svcLine,aboutPanel,SAVE,persi
   toHub:()=>{for(const k in window.RBS.worlds)window.RBS.worlds[k].stop&&window.RBS.worlds[k].stop();toHub()},get muted(){return muted}};
 renderHub();
 if(DEV){const b=document.createElement('div');b.id='devbar';b.setAttribute('role','status');
-  b.innerHTML=`<b>${$t('TESTITILA','TEST MODE')}</b> · ${DEV.pvm?$t('Näkymä päivälle','View as on')+' '+new Date(DEV.pvm+'T12:00:00').toLocaleDateString(NUM):$t('Kaikki maailmat auki','All worlds open')} · ${$t('Seuranta pois · Erillinen tallennus','Tracking off · Separate save')} <a href="${location.pathname}?testi=pois${location.hash==='#en'?'#en':''}">${$t('Poistu testitilasta','Leave test mode')}</a>`;
-  document.body.appendChild(b)}
+  b.innerHTML=`<b>${$t('TESTITILA','TEST MODE')}</b> · <a href="${location.pathname}?testi=pois${location.hash==='#en'?'#en':''}" style="margin:0 8px 0 0">${$t('Poistu','Leave')}</a> ${DEV.pvm?$t('Näkymä päivälle','View as on')+' '+new Date(DEV.pvm+'T12:00:00').toLocaleDateString(NUM):$t('Kaikki maailmat auki','All worlds open')} · ${$t('Seuranta pois · Erillinen tallennus','Tracking off · Separate save')}`;
+  document.body.appendChild(b);document.body.classList.add('dev')}
 }
 </script>
 <script src="connect.js"></script>
