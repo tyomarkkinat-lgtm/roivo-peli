@@ -127,7 +127,9 @@ function update(dt){
   G.t+=dt;G.floats=G.floats.filter(f=>(f.l-=dt)>0);G.shake=Math.max(0,G.shake-dt);
   G.parts=G.parts.filter(p=>(p.l-=dt)>0);for(const p of G.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=160*dt}
   if(G.r>=1)excelEvent(dt);
-  if(G.phase==='build'){G.cd-=dt;if(G.cd<=0)startFlow(false)}
+  if(G.phase==='build'){G.cd-=dt;
+    if(G.cd<6&&!G.warned){const open=G.srcs.map((s,i)=>i).filter(i=>!trace(i).ok);if(open.length){G.warned=true;api.log('warn',$t(`Kesken: ${open.map(i=>lb(G.RD.pairs[i][1])+' → '+lb(G.RD.pairs[i][2])).join(', ')}. Vilkkuva ruutu näyttää, mistä putki jatkuu.`,`Not finished: ${open.map(i=>lb(G.RD.pairs[i][1])+' → '+lb(G.RD.pairs[i][2])).join(', ')}. The flashing tile shows where the pipe continues.`))}}
+    if(G.cd<=0)startFlow(false)}
   else{
     const sp=G.fast?3.2:1;
     for(const f of G.flows){if(f.done)continue;f.prog+=dt*sp/G.cellT;
@@ -210,8 +212,38 @@ function pause(){running=false;R.showPanel(`<div class="kick">${$t('Tauko','Paus
 
 // ---------- syöte ----------
 function cellAt(e){const r=api.cv.getBoundingClientRect(),lx=(e.clientX-r.left)/G.sc-G.L.qW,ly=(e.clientY-r.top)/G.sc-G.L.qH;return[Math.floor(lx/S_),Math.floor(ly/S_)]}
+// seuraa virran reittiä lähteestä asetettujen palojen läpi. ok = yhteys valmis.
+// muuten end = ruutu, josta putki jatkuu, tai bad = pala, joka katkaisee putken
+function trace(i){
+  const L=G.L,s=G.srcs[i],seen=new Set();let x=0,y=s.y,exit=E,last=null;
+  for(let n=0;n<200;n++){const [dx,dy]=DXY[exit],nx=x+dx,ny=y+dy,ent=OPP[exit];
+    const tg=G.tgts.find(t=>t.x===nx&&t.y===ny);
+    if(tg)return tg.pair===i&&ent===W?{ok:true,last}:{ok:false,bad:last};
+    if(nx<1||nx>L.COLS-2||ny<0||ny>=L.ROWS)return{ok:false,bad:last};
+    const c=G.grid[ny][nx];
+    if(c&&c.block)return{ok:false,bad:last};
+    if(!c)return{ok:false,end:[nx,ny],entry:ent,last};
+    if(!(PIECES[c.type]&ent)||seen.has(nx+','+ny))return{ok:false,bad:[nx,ny]};
+    seen.add(nx+','+ny);x=nx;y=ny;last=[x,y];exit=exitOf(c.type,ent)}
+  return{ok:false,bad:last};
+}
+// askelmatka maaliruutuun Excel-esteiden ohi
+function distTo(tx,ty){const L=G.L,d=new Map([[tx+','+ty,0]]),q=[[tx,ty]];
+  while(q.length){const [x,y]=q.shift(),v=d.get(x+','+y);for(const k of[1,2,4,8]){const nx=x+DXY[k][0],ny=y+DXY[k][1],key=nx+','+ny;
+    if(nx<1||nx>L.COLS-2||ny<0||ny>=L.ROWS||d.has(key)||(G.grid[ny][nx]&&G.grid[ny][nx].block))continue;d.set(key,v+1);q.push([nx,ny])}}return d}
 // pala kääntyy itsestään kohti viereistä putkea, lähdettä tai kohdetta
 function orient(kind,x,y){
+  // jos ruutu jatkaa keskeneräistä putkea, pala jatkaa sitä kohti oikeaa kohdetta
+  for(let i=0;i<G.srcs.length;i++){const t=trace(i);if(t.ok||!t.end||t.end[0]!==x||t.end[1]!==y)continue;
+    const ty=G.tgts[i].y,dist=distTo(G.L.COLS-2,ty);let best=null,bs=1e9;
+    for(const tp of KTYPES[kind]){if(!(PIECES[tp]&t.entry))continue;const out=PIECES[tp]&~t.entry,nx=x+DXY[out][0],ny=y+DXY[out][1];
+      let sc=(x===G.L.COLS-2&&y===ty&&out===E)?-100:dist.has(nx+','+ny)?dist.get(nx+','+ny):500;
+      const nb=G.grid[ny]&&G.grid[ny][nx];if(nb&&nb.type&&!(PIECES[nb.type]&OPP[out]))sc+=50;
+      if(sc<bs){bs=sc;best=tp}}
+    if(best)return best}
+  return orientNear(kind,x,y);
+}
+function orientNear(kind,x,y){
   const L=G.L,src=G.srcs.reduce((a,b)=>Math.abs(b.y-y)<Math.abs(a.y-y)?b:a),ty=G.tgts[src.pair].y;let best=KTYPES[kind][0],bs=-99;
   for(const t of KTYPES[kind]){let sc=0;
     for(const d of[1,2,4,8]){if(!(PIECES[t]&d))continue;const nx=x+DXY[d][0],ny=y+DXY[d][1];
@@ -225,9 +257,11 @@ function orient(kind,x,y){
   return best;
 }
 function put(kind,x,y){
-  const L=G.L;if(x<1||x>L.COLS-2||y<0||y>=L.ROWS||G.grid[y][x])return;
+  const L=G.L;if(x<1||x>L.COLS-2||y<0||y>=L.ROWS)return;
   if(G.flows.some(f=>!f.done&&f.x===x&&f.y===y))return;
-  if(G.stock[kind]<=0){api.log('warn',$t(`${KNAME[kind]}-palat loppuivat. Pidä turhaa palaa pohjassa, niin se palaa varastoon.`,`Out of ${KNAME[kind].toLowerCase()} pieces. Long-press a piece you don’t need to put it back.`));SFX.warn();return}
+  const old=G.grid[y][x];if(old&&(old.block||old.fill))return;
+  if(old){if(KIND[old.type]===kind&&G.stock[kind]<=0)return;G.grid[y][x]=null;G.stock[KIND[old.type]]++;G.placed--;G.stats.replaced++}
+  if(G.stock[kind]<=0){if(old){G.grid[y][x]=old;G.stock[KIND[old.type]]--;G.placed++}api.log('warn',$t(`${KNAME[kind]}-palat loppuivat. Pidä turhaa palaa pohjassa, niin se palaa varastoon.`,`Out of ${KNAME[kind].toLowerCase()} pieces. Long-press a piece you don’t need to put it back.`));SFX.warn();return}
   G.stock[kind]--;G.grid[y][x]={type:orient(kind,x,y)};G.placed++;SFX.buy();
   if(G.pend&&G.pend.x===x&&G.pend.y===y){G.pend=null;const v=Math.round(40*G.D.cash);SAVE.cash+=v;G.floats.push({x:(x+.5)*S_+L.qW,y:y*S_+L.qH,t:$t('Ehdit ensin','Just in time')+' +'+v+' €',l:1.2,big:1});api.log('ok',$t('Ehdit ensin. Excel jäi avaamatta.','Just in time. The spreadsheet stayed closed.'))}
   G.combo=G.t-G.lastPl<1.6?Math.min(5,G.combo+1):0;G.lastPl=G.t;
@@ -285,7 +319,7 @@ function draw(){
     const sc=.62;x.save();x.translate(o.x+(o.z-S_*sc)/2,o.y+6);x.scale(sc,sc);drawPiece(x,o.k==='S'?'H':'SW',0,0,n>0?1:.3);x.restore();
     x.font='800 13px Figtree';x.textAlign='center';x.fillStyle=n>0?'#f6e7da':'#8a7a70';x.fillText(`${KNAME[o.k]} ×${n}`,o.x+o.z/2,o.y+o.z-7)}
   x.fillStyle='#E5B65D';x.font='800 14px Figtree';x.textAlign='left';
-  const hints=[$t('Vedä pala kenttään','Drag a piece onto the field'),$t('Napauta palaa: käännä','Tap a piece: rotate'),$t('Pidä pohjassa: takaisin','Long-press: put back')];
+  const hints=[$t('Vedä pala kenttään tai vanhan päälle','Drag onto the field or over a piece'),$t('Vilkkuva ruutu: jatka tästä','Flashing tile: continue here'),$t('Punainen ↻: napauta, käännä','Red ↻: tap to rotate')];
   if(L.land){const s0=slots();let y0=s0[1].y+s0[1].z+26;x.font='700 12px Figtree';x.fillStyle='#b9a3a0';
     for(const h of hints){let line='';for(const w of h.split(' ')){const t=line?line+' '+w:w;if(x.measureText(t).width>L.qW-14&&line){x.fillText(line,8,y0);y0+=15;line=w}else line=t}x.fillText(line,8,y0);y0+=22}}
   else{const x0=34+S_*2.3;x.fillText($t('PALAVARASTO','PIECES'),x0,30);x.font='600 13px Figtree';x.fillStyle='#b9a3a0';hints.forEach((h,i)=>x.fillText(h,x0,52+i*19))}
@@ -294,7 +328,7 @@ function draw(){
   x.fillStyle='rgba(255,201,156,.04)';for(let y=0;y<L.ROWS;y++)for(let c=1;c<L.COLS-1;c++)if((y+c)%2)x.fillRect(c*S_,y*S_,S_,S_);
   x.strokeStyle='rgba(255,201,156,.08)';x.lineWidth=1;x.beginPath();for(let c=1;c<L.COLS;c++){x.moveTo(c*S_,0);x.lineTo(c*S_,L.ROWS*S_)}for(let y=1;y<L.ROWS;y++){x.moveTo(S_,y*S_);x.lineTo((L.COLS-1)*S_,y*S_)}x.stroke();
   // hover
-  if(G.hover&&running&&(G.drag?G.drag.moved:matchMedia('(hover:hover)').matches)){const [hx,hy]=G.hover,k=G.drag?G.drag.kind:G.sel;if(hx>=1&&hx<=L.COLS-2&&hy>=0&&hy<L.ROWS&&!G.grid[hy][hx]&&G.stock[k]>0){drawPiece(x,orient(k,hx,hy),hx*S_,hy*S_,.4);x.strokeStyle='rgba(229,182,93,.7)';x.lineWidth=2;x.strokeRect(hx*S_+1,hy*S_+1,S_-2,S_-2)}}
+  if(G.hover&&running&&(G.drag?G.drag.moved:matchMedia('(hover:hover)').matches)){const [hx,hy]=G.hover,k=G.drag?G.drag.kind:G.sel;if(hx>=1&&hx<=L.COLS-2&&hy>=0&&hy<L.ROWS&&(!G.grid[hy][hx]||(G.grid[hy][hx].type&&!G.grid[hy][hx].fill&&G.drag))&&G.stock[k]>0){const was=G.grid[hy][hx];G.grid[hy][hx]=null;const ot=orient(k,hx,hy);G.grid[hy][hx]=was;drawPiece(x,ot,hx*S_,hy*S_,.4);x.strokeStyle='rgba(229,182,93,.7)';x.lineWidth=2;x.strokeRect(hx*S_+1,hy*S_+1,S_-2,S_-2)}}
   for(const b of G.bonus){const cx=(b.x+.5)*S_,cy=(b.y+.5)*S_,s=12+2*Math.sin(G.t*4);x.save();x.translate(cx,cy);x.rotate(Math.PI/4);x.shadowColor='#E5B65D';x.shadowBlur=14;x.fillStyle='rgba(229,182,93,.85)';x.fillRect(-s/2,-s/2,s,s);x.restore();x.shadowBlur=0;
     if(!G.grid[b.y][b.x]){x.fillStyle='#E5B65D';x.font='800 12px Figtree';x.textAlign='center';x.fillText('+'+b.v+' €',cx,cy+S_*.38)}}
   if(G.pend){const p=G.pend,px=p.x*S_,py=p.y*S_,on=Math.sin(G.t*14)>0;x.fillStyle=on?'rgba(220,123,96,.45)':'rgba(220,123,96,.18)';x.fillRect(px+3,py+3,S_-6,S_-6);x.strokeStyle='#DC7B60';x.lineWidth=3;x.strokeRect(px+3,py+3,S_-6,S_-6);
@@ -312,6 +346,14 @@ function draw(){
     const words=o.label.split(' ');const fs=Math.max(...words.map(w=>w.length))>8?11:13;x.font=`800 ${fs}px Figtree`;x.textAlign='center';x.fillStyle='#f6e7da';words.forEach((w,i)=>x.fillText(w,px+S_/2,py+S_/2+4+(i-(words.length-1)/2)*(fs+1)));
     if(isSrc&&G.phase==='build'){x.globalAlpha=.4+.4*Math.sin(G.t*6);x.strokeStyle=col;x.strokeRect(px+1,py+4,S_-2,S_-8);x.globalAlpha=1}};
   G.srcs.forEach(s=>box(s,true));G.tgts.forEach(t=>box(t,false));
+  // korjausvinkit: mistä putki jatkuu tai mikä pala katkaisee sen
+  if(running){const pl=.5+.5*Math.sin(G.t*6);
+    G.srcs.forEach((s,i)=>{const f=G.flows.find(q=>q.pair===i);if(f&&f.done)return;const t=trace(i),col=PCOL[i];
+      if(t.ok){const tg=G.tgts[i];x.fillStyle=col;x.font='900 16px Figtree';x.textAlign='center';x.fillText('✓',tg.x*S_+S_-10,tg.y*S_+16);return}
+      if(t.end){const [ex,ey]=t.end;x.save();x.globalAlpha=.35+.5*pl;x.strokeStyle=col;x.lineWidth=3;x.setLineDash([6,4]);x.strokeRect(ex*S_+4,ey*S_+4,S_-8,S_-8);x.setLineDash([]);
+        const [mx,my]=MID[t.entry];x.fillStyle=col;x.beginPath();x.arc(ex*S_+mx*S_,ey*S_+my*S_,6,0,7);x.fill();x.restore()}
+      else if(t.bad){const [bx,by]=t.bad;x.save();x.globalAlpha=.45+.5*pl;x.strokeStyle='#ff6b5a';x.lineWidth=3;x.strokeRect(bx*S_+3,by*S_+3,S_-6,S_-6);
+        x.fillStyle='rgba(7,3,28,.85)';x.beginPath();x.arc(bx*S_+S_-12,by*S_+12,10,0,7);x.fill();x.fillStyle='#ff6b5a';x.font='900 15px Figtree';x.textAlign='center';x.fillText('↻',bx*S_+S_-12,by*S_+17);x.restore()}})}
   // lähdön virta
   for(const f of G.flows)if(f.x===0&&!f.done){x.strokeStyle=PCOL[f.pair];x.lineWidth=S_*.16;x.beginPath();x.moveTo(S_-6,f.y*S_+S_/2);x.lineTo(S_-6+6*f.prog,f.y*S_+S_/2);x.stroke()}
   if(G.phase==='build'){const tx=$t(`Virtaus alkaa ${Math.ceil(G.cd)} s`,`Flow starts in ${Math.ceil(G.cd)} s`);x.font='800 15px Figtree';const tw=x.measureText(tx).width+24;x.fillStyle='rgba(7,3,28,.85)';R.rr(x,L.COLS*S_/2-tw/2,-2,tw,24,8);x.fill();x.fillStyle='#E5B65D';x.textAlign='center';x.fillText(tx,L.COLS*S_/2,15)}
@@ -321,5 +363,5 @@ function draw(){
   if(G.drag&&G.drag.moved){x.save();x.translate(G.drag.x-S_*.45,G.drag.y-S_*.45);x.scale(.9,.9);drawPiece(x,G.drag.kind==='S'?'H':'SW',0,0,.85);x.restore()}
 }
 R.worlds.w2={start,stop};
-if(/[?&]testi/.test(location.search))window.__connect={G:()=>G,solve,orient}; // testitilan apu automaattitesteille
+if(/[?&]testi/.test(location.search))window.__connect={G:()=>G,solve,orient,trace}; // testitilan apu automaattitesteille
 }
