@@ -146,6 +146,7 @@ details.more{margin-top:14px}details.more summary{cursor:pointer;color:var(--pea
 .small{font-size:13px;color:var(--mute)}
 @media(max-width:600px){.hud{gap:6px 12px}.hud .title{font-size:15px}.bar{width:80px}.stat b{font-size:16px}.log{min-height:60px;font-size:12px}}
 @media (prefers-reduced-motion:reduce){#snow{display:none}}
+@media(max-width:600px){#w-connect .ctrl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#w-connect .ctrl button{min-width:0;min-height:46px;font-size:15px;padding:4px 4px;white-space:nowrap}}
 @media(max-width:600px){#w-defend .ctrl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#w-defend .ctrl button{min-height:42px;font-size:14px;line-height:1.15;padding:4px 6px}#w-defend .ctrl button small{font-size:12px}#w-defend .ctrl #wv,#w-defend .ctrl #sell{grid-column:span 2}#w-defend .log div:nth-of-type(3){display:none}#w-defend .log{min-height:0}}
 </style>
 </head>
@@ -295,6 +296,7 @@ const WORLDS=[
   {k:'w5',n:'05',name:'Deliver',sub:$t('Pidä tilaukset liikkeessä','Keep orders moving'),img:'deliver',min:'18 min',rounds:4,unit:$t('Viikko','Week')}
 ];
 const NOW=()=>DEV&&DEV.pvm?new Date(DEV.pvm+'T12:00:00'):new Date();
+const START_CASH={w2:300,w3:400}; // Defend & Grow ja Deliver asettavat oman aloituskassansa
 const isOpen=k=>(DEV&&!DEV.pvm)||!RELEASE[k]||(RELEASE[k]!=='tulossa'&&NOW()>=new Date(RELEASE[k]+'T00:00:00'));
 const relDay=k=>RELEASE[k]==='tulossa'?$t('myöhemmin','later'):new Date(RELEASE[k]+'T12:00:00').toLocaleDateString(NUM,LANG==='en'?{day:'numeric',month:'long'}:{day:'numeric',month:'numeric'});
 function renderHub(){
@@ -305,13 +307,15 @@ function renderHub(){
     const w=SAVE[x.k],open=isOpen(x.k);let act='';
     if(open){act=w.done?`<span class="meta">${$t('Läpäisty','Completed')} · ${num(w.best||0)} ${$t('pistettä','points')}</span><button class="btn" data-play="replay" data-w="${x.k}">${$t('Pelaa uudelleen','Play again')}</button>`
       :w.round>0?`<button class="btn" data-play="cont" data-w="${x.k}">${$t('Jatka','Continue')}: ${x.unit.toLowerCase()} ${w.round+1}/${x.rounds}</button>`:`<button class="btn" data-play="new" data-w="${x.k}">${$t('Pelaa','Play')}</button>`;act+=`<button class="chip rulesbtn" data-rules="${x.k}">${$t('Säännöt','Rules')}</button>`}
-    else act=`<span class="meta">${$t('Avautuu','Opens on')} ${relDay(x.k)}${LANG==='en'?'.':''} ${$t('Kassa siirtyy tähän maailmaan.','Your cash carries over to this world.')}</span>`;
+    else act=`<span class="meta">${$t('Avautuu','Opens on')} ${relDay(x.k)}${LANG==='en'?'.':''} ${$t('Aiempien maailmojen kassa tulee mukaan. Jos aloitat suoraan tästä, saat aloituskassan.','Cash from earlier worlds comes with you. If you start here, you get starting cash.')}</span>`;
     return `<article class="card${open?'':' locked'}"><div class="thumb" style="background-image:url(assets/${x.img}.webp)"></div>${open?'':`<span class="lockbadge">${$t('Avautuu','Opens')} ${relDay(x.k)}</span>`}<div class="body"><span class="meta">${x.n} · ${x.min}</span><h3>${x.name}</h3><span>${x.sub}</span><div class="act">${act}</div></div></article>`}).join('');
 }
 $('.diff').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;SAVE.diff=b.dataset.d;persist();renderHub()});
 function playWorld(k,mode){
   if(!isOpen(k))return renderHub();
-  if(mode!=='cont'){SAVE[k]=wfresh(SAVE[k].best||0);if(k==='w1')SAVE.cash=0;persist()}
+  if(mode!=='cont'){SAVE[k]=wfresh(SAVE[k].best||0);if(k==='w1')SAVE.cash=0;
+    // aloituskassa: maailmaa voi pelata myös ilman edellisen maailman rahoja
+    const min=Math.round((START_CASH[k]||0)*DIFF[SAVE.diff].cash);if(SAVE.cash<min)SAVE.cash=min;persist()}
   track(mode==='cont'?'continue':(mode==='again'?'replay':'start'),{world:+k[1]});hidePanel();
   if(k==='w1')startWorld();else{const m=window.RBS.worlds[k];if(m)m.start()}
 }

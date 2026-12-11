@@ -10,7 +10,7 @@ const PAIRS=[['CRM','Laskutus'],['Verkkokauppa','ERP'],['Tuotanto','Varasto'],['
 const PCOL=['#8FC9AE','#E5B65D','#FFC99C'];
 const ROUNDS=[
   {name:$t('Yhdistä myynti ja laskutus','Connect sales and billing'),pairs:[[0,'CRM','Laskutus']],blocks:0,t0:28,cell:2.3,
-   news:$t(['Rakenna putkisto lähdejärjestelmästä kohteeseen ennen kuin data lähtee liikkeelle.','Napauta ruutua: seuraava pala asettuu siihen. Napauta asetettua palaa, niin se kääntyy. Käännä-painike kääntää seuraavan palan.','Jos tieto vuotaa putken päästä, se muuttuu käsityöksi ja prosessi epäonnistuu.'],['Build a pipeline from the source system to the target before the data starts moving.','Tap a tile to place the next piece there. Tap a placed piece to rotate it. The Rotate button turns the next piece.','If data leaks out of the end of a pipe, it turns into manual work and the process fails.'])},
+   news:$t(['Rakenna putkisto lähdejärjestelmästä kohteeseen ennen kuin data lähtee liikkeelle.','Napauta asetettua palaa, niin se kääntyy. Pitkällä painalluksella sen tilalle tulee seuraava pala, mutta korvaaminen maksaa.','Jos tieto vuotaa putken päästä, se muuttuu käsityöksi ja prosessi epäonnistuu.'],['Build a pipeline from the source system to the target before the data starts moving.','Tap a placed piece to rotate it. A long press replaces it with the next piece, but replacing costs money.','If data leaks out of the end of a pipe, it turns into manual work and the process fails.'])},
   {name:$t('Poista manuaaliset tiedonsiirrot','Remove manual data transfers'),pairs:[[1,'Verkkokauppa','ERP']],blocks:4,t0:25,cell:2.1,
    news:$t(['Kentällä on manuaalisia Excel-siirtoja. Niiden läpi putkea ei voi rakentaa.','Joku avaa kesken kaiken uuden Excelin. Vilkkuva ruutu muuttuu esteeksi, ellei ehdi rakentaa siihen ensin.','Datapaketit tuovat lisärahaa, kun tieto kulkee niiden kautta.'],['The field has manual Excel transfers. You can’t build through them.','Someone opens a new spreadsheet mid-process. A flashing tile turns into an obstacle unless you build on it first.','Data packets pay extra when data flows through them.'])},
   {name:$t('Yhdistä tuotanto ja varastonhallinta','Connect production and inventory'),pairs:[[2,'Tuotanto','Varasto'],[3,'Myynti','Laskutus']],blocks:3,t0:30,cell:2.0,
@@ -23,12 +23,14 @@ const ROUNDS=[
 const UPG=[
   {id:'auto',name:$t('Automaatio','Automation'),max:3,price:[300,500,750],desc:l=>$t(`Virtaus alkaa ${(l+1)*4} sekuntia myöhemmin.`,`The flow starts ${(l+1)*4} seconds later.`)},
   {id:'map',name:$t('Prosessikartoitus','Process mapping'),max:2,price:[400,700],desc:l=>$t(`Purkaa ${l+1} manuaalista siirtoa ennen prosessin alkua.`,`Removes ${l+1} manual transfer${l?'s':''} before the process starts.`)},
-  {id:'lib',name:$t('Integraatiokirjasto','Integration library'),max:3,price:[250,450,650],desc:l=>$t(`Voit ohittaa ${l+1} palaa prosessin aikana.`,`You can skip ${l+1} piece${l?'s':''} per process.`)},
+  {id:'lib',name:$t('Integraatiokirjasto','Integration library'),max:3,price:[250,450,650],desc:l=>$t(`Ohituksia ${BASE_SKIPS+l+1} prosessia kohden (nyt ${BASE_SKIPS+l}).`,`${BASE_SKIPS+l+1} skips per process (now ${BASE_SKIPS+l}).`)},
   {id:'buf',name:$t('Puskurointi','Buffering'),max:2,price:[350,600],desc:l=>$t(`Tieto liikkuu ${(l+1)*12} % hitaammin.`,`Data moves ${(l+1)*12}% slower.`)},
   {id:'api',name:$t('Rajapintastandardi','API standard'),max:1,price:[450],desc:()=>$t('Risteyspaloja tulee useammin ja palan korvaaminen maksaa puolet vähemmän.','Crossing pieces come more often and replacing a piece costs half as much.')}
 ];
 const HUMOR=[...$t(['Integraatio toimii, kunhan kukaan ei avaa Exceliä.','Tieto kulkee. Kukaan ei tiedä mihin.'],['Integration works, as long as nobody opens Excel.','Data is flowing. Nobody knows where.']),...R.C.humor];
 const S_=64; // logiikan ruutukoko
+const BASE_SKIPS=2; // ohituksia jokaisessa prosessissa ilman parannuksia
+const PNAME=t=>t==='X'?$t('Risteys: tieto kulkee suoraan läpi','Crossing: data goes straight through'):t==='H'||t==='V'?$t('Suora','Straight'):$t('Kulma','Corner');
 let api,G=null,raf=0,last=0,running=false;
 const W2=()=>SAVE.w2,lv=id=>W2().up[id]||0;
 
@@ -43,7 +45,7 @@ function intro(){
   const r=W2().round,RD=ROUNDS[r];
   R.showPanel(`<div class="kick">CONNECT · ${$t('Prosessi','Process')} ${r+1}/5</div><h2>${RD.name}</h2><ul>${RD.news.map(n=>`<li>${n}</li>`).join('')}</ul>
   <div class="tip"><b>${$t('Roivon havainto','Roivo’s observation')}</b>${$t(['Kun järjestelmät eivät keskustele keskenään, tieto kulkee ihmisten kautta: kopioimalla, liittämällä ja sähköpostilla.','Jokainen manuaalinen tiedonsiirto on piilokustannus ja virheen paikka. Ne löytyvät, kun prosessi kartoitetaan.','Integraatio ilman omistajaa toimii, kunnes jokin muuttuu. Sen jälkeen kukaan ei tiedä, kenen asia korjaus on.','Automaatio kannattaa rakentaa vasta, kun prosessi on selvä. Muuten automatisoidaan sekava tapa toimia.','Yritysostossa järjestelmien yhteensopivuus selviää usein vasta kaupan jälkeen. Roivon IT360-kartoitus tekee sen näkyväksi etukäteen.'],['When systems don’t talk to each other, data moves through people: copy, paste and email.','Every manual data transfer is a hidden cost and a place for errors. You find them by mapping the process.','An integration without an owner works until something changes. Then nobody knows whose job the fix is.','Build automation only once the process is clear. Otherwise you automate a messy way of working.','In an acquisition, system compatibility often only becomes clear after the deal. Roivo’s IT360 assessment makes it visible beforehand.'])[r]}</div>
-  <p class="small">${$t('Napauta tai klikkaa ruutua asettaaksesi seuraavan palan. Kun putki on valmis, käynnistä virtaus itse ja saat bonuksen jäljellä olevasta ajasta.','Tap or click a tile to place the next piece. When the pipe is ready, start the flow yourself and earn a bonus for the time left.')}</p>
+  <p class="small">${$t(`Napauta ruutua, niin seuraava pala asettuu siihen. Jos pala ei sovi, käännä se, vaihda se seuraavaan tai ohita se (${BASE_SKIPS+lv('lib')} ohitusta). Kun putki on valmis, käynnistä virtaus itse ja saat bonuksen jäljellä olevasta ajasta.`,`Tap a tile to place the next piece there. If the piece doesn’t fit, rotate it, swap it with the one after it, or skip it (${BASE_SKIPS+lv('lib')} skips). When the pipe is ready, start the flow yourself and earn a bonus for the time left.`)}</p>
   <div class="row"><button class="btn" id="go">${$t('Aloita prosessi','Start process')}</button><button class="btn ghost" id="rl">${$t('Säännöt','Rules')}</button><button class="btn ghost" id="toHub">${$t('Päävalikkoon','Main menu')}</button></div>`);
   $('#rl').onclick=()=>R.rules('w2',intro);
   $('#go').onclick=()=>{R.hidePanel();newRound()};$('#toHub').onclick=R.toHub;
@@ -60,7 +62,7 @@ function newRound(){
   const r=W2().round,RD=ROUNDS[r],D=DIFF[SAVE.diff],L=layout();
   const fc=R.fitCanvas(api,L.W,L.H);
   G={r,RD,D,L,x:fc.x,sc:fc.sc,t:0,cash0:SAVE.cash,grid:[],srcs:[],tgts:[],flows:[],queue:[],phase:'build',
-    cd:RD.t0+lv('auto')*4,cellT:RD.cell/D.speed*(1+lv('buf')*.12),skips:lv('lib'),placed:0,used:0,proc:0,fast:false,hover:null,floats:[],
+    cd:RD.t0+lv('auto')*4,cellT:RD.cell/D.speed*(1+lv('buf')*.12),skips:BASE_SKIPS+lv('lib'),xSeen:false,placed:0,used:0,proc:0,fast:false,hover:null,floats:[],
     stats:W2().stats||{fails:0,eff:[],replaced:0,cdBonus:0},bonus:[],pend:null,nextEx:7+Math.random()*3,combo:0,lastPl:-9,shake:0,parts:[],rots:0,press:null};
   for(let y=0;y<L.ROWS;y++){G.grid.push([]);for(let x=0;x<L.COLS;x++)G.grid[y].push(null)}
   // lähteet ja kohteet
@@ -93,13 +95,15 @@ function reach(sy,ty){ // onko polku olemassa esteiden ohi
   return false;
 }
 function ctrls(){
-  const c=api.ctrl(`<button id="cRot" aria-label="${$t('Käännä seuraava pala','Rotate next piece')}">⟳ ${$t('Käännä','Rotate')}</button><button id="cGo">${G.phase==='build'?$t('Käynnistä','Start flow'):$t('Kiihdytä','Speed up')}</button><button id="cSkip" ${G.skips?'':'disabled'}>${$t('Ohita','Skip')} (${G.skips})</button>`);
+  const c=api.ctrl(`<button id="cRot" aria-label="${$t('Käännä seuraava pala','Rotate next piece')}">⟳ ${$t('Käännä','Rotate')}</button><button id="cSwap" aria-label="${$t('Vaihda seuraava ja sitä seuraava pala','Swap the next two pieces')}">⇄ ${$t('Vaihda','Swap')}</button><button id="cGo">${G.phase==='build'?$t('Käynnistä','Start flow'):$t('Kiihdytä','Speed up')}</button><button id="cSkip" ${G.skips?'':'disabled'}>${$t('Ohita','Skip')} (${G.skips})</button>`);
   c.querySelector('#cGo').onclick=()=>{if(G.phase==='build')startFlow(true);else{G.fast=!G.fast;c.querySelector('#cGo').classList.toggle('on',G.fast)}};
-  c.querySelector('#cSkip').onclick=skip;c.querySelector('#cRot').onclick=rotNext;
+  c.querySelector('#cSkip').onclick=skip;c.querySelector('#cRot').onclick=rotNext;c.querySelector('#cSwap').onclick=swapNext;
   const fc=R.fitCanvas(api,G.L.W,G.L.H);G.x=fc.x;G.sc=fc.sc;
 }
-function rotNext(){if(!G||!running)return;G.queue[0]=ROT[G.queue[0]];SFX.shield()}
-function skip(){if(!G||G.skips<=0||!running)return;G.skips--;G.queue.shift();G.queue.push(newPiece());SFX.buy();api.log('info',$t('Integraatiokirjastosta valittiin toinen ratkaisu.','Picked another option from the integration library.'));ctrls()}
+function rotNext(){if(!G||!running)return;if(G.queue[0]==='X'){api.log('info',$t('Risteys on samanlainen joka suuntaan, joten sitä ei tarvitse kääntää.','A crossing is the same in every direction, so it never needs rotating.'));return}G.queue[0]=ROT[G.queue[0]];SFX.shield()}
+function swapNext(){if(!G||!running)return;[G.queue[0],G.queue[1]]=[G.queue[1],G.queue[0]];SFX.shield();xHint()}
+function xHint(){if(G.queue[0]==='X'&&!G.xSeen){G.xSeen=true;api.log('info',$t('Vuorossa on risteys. Tieto kulkee sen läpi suoraan eteenpäin, ei käänny. Kaksi eri virtaa voi ylittää toisensa samassa risteyksessä.','Next up is a crossing. Data goes straight through it and never turns. Two different flows can cross each other on the same crossing.'))}}
+function skip(){if(!G||G.skips<=0||!running)return;G.skips--;G.queue.shift();G.queue.push(newPiece());SFX.buy();api.log('info',$t(`Pala ohitettu. Ohituksia jäljellä ${G.skips}.`,`Piece skipped. ${G.skips} skip${G.skips===1?'':'s'} left.`));ctrls();xHint()}
 function startFlow(manual){
   if(G.phase!=='build')return;G.phase='flow';
   if(manual&&G.cd>0){const b=Math.round(G.cd*10*G.D.cash);SAVE.cash+=b;G.stats.cdBonus+=b;api.log('ok',$t(`Virtaus käynnistetty etuajassa. Bonus ${eur(b)}.`,`Flow started early. Bonus ${eur(b)}.`))}
@@ -158,7 +162,7 @@ function advance(f){
 function leak(why){
   G.shake=.4;running=false;G.stats.fails++;W2().stats=G.stats;SAVE.cash=G.cash0;R.persist();SFX.hit();R.track('round_fail',{world:2,round:G.r+1});
   draw();
-  R.showPanel(`<div class="kick">CONNECT · ${$t('Prosessi','Process')} ${G.r+1}/5</div><h2>${$t('Tieto vuoti käsityöksi','Data leaked into manual work')}</h2><p>${why}. ${$t('Joku joutuu nyt siirtämään tiedot käsin. Kassa palautuu prosessin alun tilanteeseen.','Someone now has to move the data by hand. Your cash resets to the start of the process.')}</p><p class="small">${$t('Vinkki: rakenna putki ensin valmiiksi ja käynnistä virtaus vasta sitten. Ohita sopimattomat palat integraatiokirjastolla.','Tip: finish the pipe first and only then start the flow. Skip pieces that don’t fit with the integration library.')}</p><div class="row"><button class="btn" id="again">${$t('Yritä uudelleen','Try again')}</button><button class="btn ghost" id="hbx">${$t('Päävalikkoon','Main menu')}</button></div>`);
+  R.showPanel(`<div class="kick">CONNECT · ${$t('Prosessi','Process')} ${G.r+1}/5</div><h2>${$t('Tieto vuoti käsityöksi','Data leaked into manual work')}</h2><p>${why}. ${$t('Joku joutuu nyt siirtämään tiedot käsin. Kassa palautuu prosessin alun tilanteeseen.','Someone now has to move the data by hand. Your cash resets to the start of the process.')}</p><p class="small">${$t('Vinkki: rakenna putki ensin valmiiksi ja käynnistä virtaus vasta sitten. Sopimattoman palan voi kääntää, vaihtaa tai ohittaa.','Tip: finish the pipe first and only then start the flow. A piece that doesn’t fit can be rotated, swapped or skipped.')}</p><div class="row"><button class="btn" id="again">${$t('Yritä uudelleen','Try again')}</button><button class="btn ghost" id="hbx">${$t('Päävalikkoon','Main menu')}</button></div>`);
   $('#again').onclick=()=>{R.hidePanel();newRound()};$('#hbx').onclick=R.toHub;
 }
 function eff(){return G.placed?Math.round(G.used/G.placed*100):100}
@@ -203,14 +207,16 @@ function place(x,y,long){
   if(G.flows.some(f=>!f.done&&f.x===x&&f.y===y))return;
   if(c&&!long){c.type=ROT[c.type];G.rots++;SFX.shield();return} // napautus kääntää
   if(c){const cost=Math.round((lv('api')?20:40)/G.D.cash);SAVE.cash=Math.max(0,SAVE.cash-cost);G.stats.replaced++;G.placed--;api.log('warn',$t(`Rakennettiin uudelleen. Kustannus ${eur(cost)}.`,`Rebuilt. Cost ${eur(cost)}.`))}
-  G.grid[y][x]={type:G.queue.shift()};G.queue.push(newPiece());G.placed++;SFX.buy();
+  G.grid[y][x]={type:G.queue.shift()};G.queue.push(newPiece());G.placed++;SFX.buy();xHint();
   if(G.pend&&G.pend.x===x&&G.pend.y===y){G.pend=null;const v=Math.round(40*G.D.cash);SAVE.cash+=v;G.floats.push({x:(x+.5)*S_+L.qW,y:y*S_+L.qH,t:$t('Ehdit ensin','Just in time')+' +'+v+' €',l:1.2,big:1});api.log('ok',$t('Ehdit ensin. Excel jäi avaamatta.','Just in time. The spreadsheet stayed closed.'))}
   // nopea rakentaminen kasvattaa sarjaa
   G.combo=G.t-G.lastPl<1.6?Math.min(5,G.combo+1):0;G.lastPl=G.t;
   if(G.combo>=2){const v=G.combo*5;SAVE.cash+=v;G.floats.push({x:(x+.5)*S_+L.qW,y:y*S_+L.qH-4,t:`x${G.combo} +${v} €`,l:.8})}
 }
-function inQueue(e){const r=api.cv.getBoundingClientRect(),lx=(e.clientX-r.left)/G.sc,ly=(e.clientY-r.top)/G.sc;return G.L.land?lx<G.L.qW&&ly<S_*1.3:ly<G.L.qH&&lx<S_*1.3}
-addEventListener('pointerdown',e=>{if(!G||!running||e.target!==api.cv)return;if(inQueue(e))return rotNext();const [x,y]=cellAt(e);G.press={x,y,t:performance.now()};
+function inQueue(e){const r=api.cv.getBoundingClientRect(),lx=(e.clientX-r.left)/G.sc,ly=(e.clientY-r.top)/G.sc,L=G.L;
+  if(L.land){if(lx>=L.qW)return -1;return ly<S_*1.3?0:ly<S_*1.3+S_*.72+20?1:2}
+  if(ly>=L.qH)return -1;return lx<S_*1.08?0:lx<S_*1.12+S_*.7?1:2}
+addEventListener('pointerdown',e=>{if(!G||!running||e.target!==api.cv)return;{const q=inQueue(e);if(q===0)return rotNext();if(q===1)return swapNext();if(q>1)return}const [x,y]=cellAt(e);G.press={x,y,t:performance.now()};
   const c=G.grid[y]&&G.grid[y][x];if(c&&!c.block&&!c.fill){G.press.timer=setTimeout(()=>{if(G.press){place(x,y,true);G.press=null}},520)}else{G.press=null;place(x,y)}});
 addEventListener('pointerup',e=>{if(!G||!G.press)return;clearTimeout(G.press.timer);const {x,y}=G.press;G.press=null;if(running)place(x,y)});
 addEventListener('pointercancel',()=>{if(G&&G.press){clearTimeout(G.press.timer);G.press=null}});
@@ -218,7 +224,7 @@ addEventListener('pointermove',e=>{if(!G||e.target!==api.cv)return;G.hover=cellA
 addEventListener('keydown',e=>{if(!api||!api.el.classList.contains('on')||$('#ov').classList.contains('on'))return;
   if(e.key==='p'||e.key==='Escape'){running&&pause()}
   if(e.key===' '&&running){e.preventDefault();G.phase==='build'?startFlow(true):(G.fast=!G.fast)}
-  if((e.key==='s'||e.key==='S')&&running)skip();if((e.key==='r'||e.key==='R')&&running)rotNext()});
+  if((e.key==='s'||e.key==='S')&&running)skip();if((e.key==='v'||e.key==='V')&&running)swapNext();if((e.key==='r'||e.key==='R')&&running)rotNext()});
 addEventListener('resize',()=>{if(G&&running&&api.el.classList.contains('on')){const L=layout();if(L.land!==G.L.land){running=false;SAVE.cash=G.cash0;intro()}else{const fc=R.fitCanvas(api,G.L.W,G.L.H);G.x=fc.x;G.sc=fc.sc}}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&api.el.classList.contains('on'))pause()});
 
@@ -243,7 +249,10 @@ function draw(){
   x.clearRect(0,0,L.W,L.H);
   // jono
   x.fillStyle='rgba(7,3,28,.88)';x.fillRect(0,0,L.land?L.qW:L.W,L.land?L.H:L.qH);
-  x.fillStyle='#E5B65D';x.font='800 15px Figtree';x.textAlign='left';const nx0=L.land?12:10;x.fillText($t('SEURAAVA','NEXT'),nx0,L.land?22:18);const nw=x.measureText($t('SEURAAVA','NEXT')).width;x.fillStyle='#b9a3a0';x.font='600 13px Figtree';if(L.land)x.fillText($t('napauta: käännä','tap: rotate'),12,S_*1.95+40);else x.fillText($t(' · napauta: käännä',' · tap: rotate'),nx0+nw,18);
+  x.fillStyle='#E5B65D';x.font='800 15px Figtree';x.textAlign='left';const nx0=L.land?12:10;x.fillText($t('SEURAAVA','NEXT'),nx0,L.land?22:18);const nw=x.measureText($t('SEURAAVA','NEXT')).width;
+  const pn=PNAME(G.queue[0]);x.font='700 13px Figtree';x.fillStyle=G.queue[0]==='X'?'#8FC9AE':'#FFC99C';
+  if(L.land){const ws=pn.split(': ');ws.forEach((w,i)=>x.fillText(w+(i<ws.length-1?':':''),12,S_*1.95+40+i*16));x.fillStyle='#b9a3a0';x.font='600 12px Figtree';x.fillText($t('napauta: käännä','tap: rotate'),12,S_*1.95+40+ws.length*16+6)}
+  else{x.fillText(' · '+pn,nx0+nw,18);x.fillStyle='#b9a3a0';x.font='600 12px Figtree';x.textAlign='right';x.fillText($t('napauta 2. palaa: vaihda','tap 2nd piece: swap'),L.W-10,18);x.textAlign='left'}
   const qn=L.land?5:6;
   for(let i=0;i<qn;i++){const sc=i===0?.95:.62,sz=S_*sc;let px,py;
     if(L.land){px=(L.qW-sz)/2;py=36+(i===0?0:S_*1.25+(i-1)*S_*.72)}else{px=10+(i===0?0:S_*1.12+(i-1)*S_*.75);py=i===0?30:38}
