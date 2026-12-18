@@ -200,18 +200,21 @@ window.RBS_CONTENT={
       extra:'Aiemmat maailmat vaikuttavat: Surviven tietoturvainvestoinnit tehostavat Tietoturvaa, läpäisty Connect nostaa Automaation tuottoa ja läpäisty Optimize laskee hintoja.'},
     w5:{name:'Deliver',
       idea:'Johdat konepajaa neljä viikkoa. Laatikot kulkevat tarkistuksen, koneiden sekä laadun ja lavauksen kautta rekkaan. Tilauksia valmistuu vain sen verran kuin hitain asema ehtii. Maailma kuvaa IT:n vaikutusta toimitusketjuun: pullonkaulaa, lisenssejä ja varautumista.',
-      goal:'Kassa pysyy plussalla joka viikon lopussa ja vähintään 90 % Laakeritalon tilauksista lähtee samalla viikolla. Pisteet tulevat toimituksista, loppukassasta ja ilmoitetuista huijauksista. Kolme tähteä vaatii 12 500 pistettä.',
-      fail:'Viikko kestää vajaan minuutin. Viikon lopussa rekka lähtee, ja kiinteät kulut 3 000 € maksetaan. Myöhästynyt viikkotoimitus maksaa sakon. Jonoon jääneet tilaukset jatkavat seuraavalla viikolla. Peli ei pääty kesken kuun.',
+      goal:'Kassa pysyy plussalla joka viikon lopussa ja vähintään 90 % Laakeritalon tilauksista lähtee samalla viikolla. Pisteet tulevat toimituksista, loppukassasta ja ilmoitetuista huijauksista. Kolme tähteä vaatii 13 500 pistettä.',
+      fail:'Viikko kestää vajaan minuutin. Viikon lopussa rekka lähtee, ja kiinteät kulut 3 000 € sekä lisäväen palkat maksetaan. Myöhästynyt viikkotoimitus maksaa sakon. Jonoon jääneet tilaukset jatkavat seuraavalla viikolla. Peli ei pääty kesken kuun.',
       desktop:'Raahaa työntekijä hiirellä asemalta toiselle, tai klikkaa työntekijää ja sitten asemaa. Klikkaa Excel-merkkiä, niin katko purkautuu. Klikkaa laatikkoa jonossa, niin se siirtyy jonon kärkeen. Välilyönti aloittaa viikon. P tai Esc pysäyttää pelin.',
       mobile:'Raahaa työntekijä asemalta toiselle, tai napauta työntekijää ja sitten asemaa. Napauta Excel-merkkiä, niin katko purkautuu. Napauta laatikkoa jonossa, niin se siirtyy jonon kärkeen.',
       legend:[
         ['flow','Asemat','Tarkistus, koneet sekä laatu ja lavaus. Jokainen asema kertoo, montako tilausta se ehtii viikossa. Hitain asema on merkitty pullonkaulaksi, ja sen eteen kasaantuu laatikoita.'],
-        ['skill','Työntekijät','Kuusi työntekijää jakautuu tarkistukseen, lavaukseen ja asiakaspalveluun. Koneet toimivat ilman työntekijöitä. Siirtäminen vie hetken.'],
+        ['skill','Työntekijät','Kuusi työntekijää jakautuu myyntiin, tarkistukseen, lavaukseen ja asiakaspalveluun. Koneet toimivat ilman työntekijöitä. Siirtäminen vie hetken.'],
+        ['coin','Myynti','Myyjät tuovat lisää tilauksia viikon aikana. Hiljaisella viikolla myynti pitää kassan plussalla, ruuhkaviikolla myyjät kannattaa siirtää tuotantoon.'],
+        ['p_team','Rekrytointi','Uusi työntekijä maksaa 600 € ja 400 € viikossa. Hän aloittaa perehdytyksen jälkeen. Joka kolmas uusi työntekijä lähtee kilpailijalle ensimmäisen viikkonsa jälkeen.'],
+        ['t_auto','Kiiretilaus','Punaisella merkitty Teräsmyllyn tilaus pitää saada rekkaan 20 sekunnissa. Ajallaan se tuo 300 €.'],
         ['contract','Asiakkaat','Teräsmylly ja vakioasiakkaat tilaavat joka viikko. Laakeritalo aloittaa viikolla 2: sen laatikot ovat kultaisia ja niissä on tähti.'],
         ['e_phish','Saapuneet','Viestejä tulee kesken viikon. Osa on aitoja ja tarpeellisia, osa huijauksia. Peli pysähtyy, kun luet viestiä.'],
-        ['bolt','Excel-katko','Joku alkaa siirtää tietoja käsin, ja asema hidastuu puoleen. Napauta Excel-merkkiä.'],
+        ['excel','Excel-katko','Joku alkaa siirtää tietoja käsin, ja asema hidastuu puoleen. Napauta Excel-merkkiä.'],
         ['outage','Häiriö','Viikon 3 päivitys epäonnistuu, ja koneet pysähtyvät. Huoltokatkon kuittaus, testattu varmuuskopio ja aiemmat klikkaukset ratkaisevat, kauanko katko kestää.'],
-        ['price','Investoinnit','Viikkojen välissä voit ostaa automaattitarkistuksen, lisälisenssin, testatun varmuuskopion, monivaiheisen tunnistautumisen tai lisätyöntekijän.']
+        ['price','Investoinnit','Viikkojen välissä voit ostaa automaattitarkistuksen, lisälisenssin, testatun varmuuskopion, monivaiheisen tunnistautumisen tai CRM:n ja markkinointiautomaation.']
       ],
       extra:'Viikot ovat samanlaiset joka pelissä, joten uusintapelissä voit kokeilla toista ratkaisua.'}
   },

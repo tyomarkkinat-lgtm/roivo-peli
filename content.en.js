@@ -183,18 +183,21 @@ window.RBS_CONTENT_EN={
       extra:'Earlier worlds matter: security upgrades in Survive strengthen Security, finishing Connect raises Automation income and finishing Optimize lowers prices.'},
     w5:{name:'Deliver',
       idea:'You run a machine shop for four weeks. Boxes go through checking, the machines and quality and packing onto the truck. Orders only get done as fast as the slowest station allows. The world shows how IT affects the supply chain: the bottleneck, licences and preparedness.',
-      goal:'Cash stays positive at the end of every week and at least 90% of Laakeritalo’s orders ship in the same week. Points come from deliveries, closing cash and reported scams. Three stars take 12,500 points.',
-      fail:'A week lasts just under a minute. At the end of the week the truck leaves and fixed costs of €3,000 are paid. A late weekly delivery costs a penalty. Orders left in the queue carry on next week. The game does not end mid-month.',
+      goal:'Cash stays positive at the end of every week and at least 90% of Laakeritalo’s orders ship in the same week. Points come from deliveries, closing cash and reported scams. Three stars take 13,500 points.',
+      fail:'A week lasts just under a minute. At the end of the week the truck leaves and fixed costs of €3,000 plus extra staff wages are paid. A late weekly delivery costs a penalty. Orders left in the queue carry on next week. The game does not end mid-month.',
       desktop:'Drag a worker with the mouse from one station to another, or click a worker and then a station. Click an Excel badge to clear the stoppage. Click a box in a queue to move it to the front. Space starts the week. P or Esc pauses.',
       mobile:'Drag a worker from one station to another, or tap a worker and then a station. Tap an Excel badge to clear the stoppage. Tap a box in a queue to move it to the front.',
       legend:[
         ['flow','Stations','Checking, the machines and quality and packing. Each station shows how many orders it can do a week. The slowest station is marked as the bottleneck, and boxes pile up in front of it.'],
-        ['skill','Workers','Six workers split between checking, packing and customer service. The machines run without workers. Moving someone takes a moment.'],
+        ['skill','Workers','Six workers split between sales, checking, packing and customer service. The machines run without workers. Moving someone takes a moment.'],
+        ['coin','Sales','Salespeople bring in extra orders during the week. In a quiet week sales keep your cash positive; in the rush week, move them into production.'],
+        ['p_team','Recruiting','A new worker costs €600 plus €400 a week. They start after onboarding. Every third new hire leaves for a competitor after their first week.'],
+        ['t_auto','Rush order','A Teräsmylly order marked in red must reach the truck within 20 seconds. On time it pays €300.'],
         ['contract','Customers','Teräsmylly and the regular customers order every week. Laakeritalo starts in week 2: its boxes are gold with a star.'],
         ['e_phish','Inbox','Messages arrive mid-week. Some are real and needed, some are scams. The game pauses while you read.'],
-        ['bolt','Excel stoppage','Someone starts moving data by hand and the station slows to half speed. Tap the Excel badge.'],
+        ['excel','Excel stoppage','Someone starts moving data by hand and the station slows to half speed. Tap the Excel badge.'],
         ['outage','Incident','The week 3 update fails and the machines stop. Acknowledging the maintenance notice, a tested backup and earlier clicks decide how long the outage lasts.'],
-        ['price','Investments','Between weeks you can buy automatic checking, an extra licence, a tested backup, multi-factor authentication or an extra worker.']
+        ['price','Investments','Between weeks you can buy automatic checking, an extra licence, a tested backup, multi-factor authentication or CRM and marketing automation.']
       ],
       extra:'The weeks are the same in every game, so on a replay you can try a different approach.'}
   },

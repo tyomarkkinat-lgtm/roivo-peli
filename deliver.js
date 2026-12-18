@@ -7,28 +7,29 @@ const LEG=()=>SAVE.diff==='legend',HARJ=()=>SAVE.diff==='harj';
 const CU={av:{name:'Teräsmylly Oy',short:'Teräsmylly',role:$t('Avainasiakas','Key customer'),price:140,sakko:500,tape:'#6f93bd'},
   va:{name:$t('Vakioasiakkaat','Regular customers'),short:$t('Vakio','Regular'),role:$t('12 yritystä','12 companies'),price:120,sakko:0,tape:'#efe0c2'},
   uu:{name:'Laakeritalo Oy',short:'Laakeritalo',role:$t('Uusi asiakas','New customer'),price:110,sakko:1200,tape:'#E5B65D'}};
-const STN={T:$t('Tarkistus','Checking'),S:$t('Koneet','Machines'),K:$t('Laatu ja lavaus','Quality and packing'),A:$t('Asiakaspalvelu','Customer service')};
+const STN={M:$t('Myynti','Sales'),T:$t('Tarkistus','Checking'),S:$t('Koneet','Machines'),K:$t('Laatu ja lavaus','Quality and packing'),A:$t('Asiakaspalvelu','Customer service')};
 const WEEK=()=>({harj:52,it:46,legend:42}[SAVE.diff]||46);
 const FIXED=3000,START=800,MSG_REFUND=40,GOAL_ON_TIME=.9;
-const DUR={T:2.4,Tauto:1.5,S:1.6,K:1.8,A:3.0};
-const STAR2=10500,STAR3=12500;
+const DUR={T:2.4,Tauto:1.5,S:1.6,K:1.8,A:3.0,M:4.0,Mcrm:2.6};
+const HIRE=600,SALARY=400,URGENT_BONUS=300,URGENT_T=20,MAXW=9,BASEW=6;
+const STAR2=11000,STAR3=13500;
 // viikot: tilaukset, viestit (s viikon alusta), Excel-tapahtumat
 const WEEKS=[
-  {name:$t('Nykytila','Current state'),svc:$t('IT360-kartoitus','IT360 assessment'),dem:{av:14,va:10,uu:0},mail:[['huolto',6],['uutinen',19]],excel:[['T',22]],
-   news:$t(['Teräsmylly ja vakioasiakkaat tilaavat 24 laakeripesää tällä viikolla.','Raahaa työntekijöitä asemalta toiselle. Tilaukset valmistuvat vain niin nopeasti kuin hitain asema ehtii.','Jos jonoon kasaantuu laatikoita, siellä on pullonkaula.','Saapuneisiin tulee viestejä. Osa on aitoja, osa huijauksia.'],
-     ['Teräsmylly and the regular customers order 24 bearing housings this week.','Drag workers from one station to another. Orders get done only as fast as the slowest station allows.','If boxes pile up in a queue, that is the bottleneck.','Messages arrive in your inbox. Some are real, some are scams.']),
+  {name:$t('Nykytila','Current state'),svc:$t('IT360-kartoitus','IT360 assessment'),dem:{av:10,va:4,uu:0},urgent:[],mail:[['huolto',6],['uutinen',19]],excel:[['T',22]],
+   news:$t(['Hiljainen viikko: vain 14 tilausta. Tuotanto ehtisi paljon enemmän, mutta kiinteät kulut ovat 3 000 €.','Siirrä väkeä Myyntiin. Jokainen myyjä tuo uusia tilauksia, mutta tuotannon pitää ehtiä tehdä ne.','Raahaa työntekijöitä asemalta toiselle. Laatikot kasaantuvat hitaimman aseman eteen.','Saapuneisiin tulee viestejä. Osa on aitoja, osa huijauksia.'],
+     ['A quiet week: only 14 orders. Production could do far more, but fixed costs are €3,000.','Move people into Sales. Every salesperson brings new orders, but production has to keep up.','Drag workers from one station to another. Boxes pile up in front of the slowest station.','Messages arrive in your inbox. Some are real, some are scams.']),
    tip:$t('Pullonkaula löytyy sieltä, mihin työ kasaantuu. Lisäresurssi muualle ei nopeuta mitään. Roivon IT360-kartoitus näyttää, mihin työaika kuluu ja missä työ pysähtyy.','The bottleneck is where work piles up. Extra resources elsewhere speed up nothing. Roivo’s IT360 assessment shows where work time goes and where work stops.')},
-  {name:$t('Kasvu','Growth'),svc:$t('IT-kilpailutukset','IT procurement'),dem:{av:16,va:14,uu:10},mail:[['tilaus',3],['salasana',15],['lasku',27]],excel:[['K',30]],
-   news:$t(['Laakeritalo aloittaa: 10 tilausta viikossa, ja muutkin tilaavat enemmän. Laakeritalon laatikot ovat kultaisia ja niissä on tähti.','Laakeritalon tilaukset tulevat tuotantoon vasta, kun vahvistat tilauksen Saapuneista.','Myöhästynyt viikkotoimitus maksaa Laakeritalolle 1 200 € sakkoa. Napauta laatikkoa jonossa, niin se siirtyy jonon kärkeen.'],
-     ['Laakeritalo starts with 10 orders a week, and the others order more too. Laakeritalo’s boxes are gold with a star.','Laakeritalo’s orders go into production only after you confirm the order in your inbox.','A late weekly delivery costs Laakeritalo’s €1,200 penalty. Tap a box in a queue to move it to the front.']),
+  {name:$t('Kasvu','Growth'),svc:$t('IT-kilpailutukset','IT procurement'),dem:{av:12,va:8,uu:10},urgent:[12],mail:[['tilaus',3],['salasana',15],['lasku',27]],excel:[['K',30]],
+   news:$t(['Laakeritalo aloittaa: 10 tilausta viikossa, ja muutkin tilaavat enemmän. Laakeritalon laatikot ovat kultaisia ja niissä on tähti.','Laakeritalon tilaukset tulevat tuotantoon vasta, kun vahvistat tilauksen Saapuneista.','Myöhästynyt viikkotoimitus maksaa Laakeritalolle 1 200 € sakkoa.','Punainen kiiretilaus pitää saada rekkaan 20 sekunnissa. Ajallaan se tuo 300 €. Napauta laatikkoa jonossa, niin se siirtyy jonon kärkeen.'],
+     ['Laakeritalo starts with 10 orders a week, and the others order more too. Laakeritalo’s boxes are gold with a star.','Laakeritalo’s orders go into production only after you confirm the order in your inbox.','A late weekly delivery costs Laakeritalo’s €1,200 penalty.','A red rush order must reach the truck within 20 seconds. On time it pays €300. Tap a box in a queue to move it to the front.']),
    tip:$t('Kasvu paljastaa pullonkaulan, joka hiljaisempana aikana ei näkynyt. Ennen lisäinvestointia kannattaa katsoa, mitä nykyiset sopimukset ja lisenssit jo sisältävät.','Growth reveals a bottleneck you did not see in quieter times. Before investing more, check what your current contracts and licences already include.')},
-  {name:$t('Häiriö','Disruption'),svc:$t('Tietoturva ja varautuminen','Security and preparedness'),dem:{av:16,va:14,uu:10},mail:[],excel:[],outageAt:10,
+  {name:$t('Häiriö','Disruption'),svc:$t('Tietoturva ja varautuminen','Security and preparedness'),dem:{av:12,va:8,uu:10},urgent:[24],mail:[],excel:[],outageAt:10,
    news:$t(['Toiminnanohjausjärjestelmän päivitys tulee tällä viikolla. Koneet saavat työohjeensa järjestelmästä.','Jos päivitys epäonnistuu, koneet pysähtyvät, kunnes järjestelmä on palautettu.','Aiemmat valintasi ratkaisevat, kauanko katko kestää.'],
      ['The ERP update comes this week. The machines get their work instructions from the system.','If the update fails, the machines stop until the system is restored.','Your earlier choices decide how long the outage lasts.']),
    tip:$t('Häiriö tulee lähes aina. Ratkaisevaa on, onko palautus testattu ja onko sovittu, miten työ jatkuu ilman järjestelmää.','An incident almost always comes. What matters is whether the restore has been tested and whether you agreed how work continues without the system.')},
-  {name:$t('Toimitus','Delivery'),svc:'IT-pulssi',dem:{av:16,va:14,uu:10},mail:[['ceo',11]],excel:[['T',16],['K',28]],
-   news:$t(['Kuun viimeinen viikko. Pura jono ja hoida Laakeritalon tilaukset ajallaan.','Jonossa olevat laatikot tulevat edellisiltä viikoilta. Ne kulkevat samaa linjaa uusien kanssa.'],
-     ['The last week of the month. Clear the queue and get Laakeritalo’s orders out on time.','Boxes in the queue come from earlier weeks. They run on the same line as the new ones.']),
+  {name:$t('Ruuhka','Rush'),svc:'IT-pulssi',dem:{av:18,va:16,uu:12},urgent:[8,26],mail:[['ceo',11]],excel:[['T',16],['K',28]],
+   news:$t(['Kuun lopun ruuhka: 46 tilausta ilman myyntiä. Nyt tarvitaan pullonkaulan purkajia.','Siirrä myyjät tuotantoon tai rekrytoi lisää väkeä. Rekrytointi maksaa ja on riski.','Jonossa olevat laatikot tulevat edellisiltä viikoilta. Ne kulkevat samaa linjaa uusien kanssa.'],
+     ['The month-end rush: 46 orders without any sales effort. Now you need bottleneck busters.','Move your salespeople into production or recruit more staff. Recruiting costs money and is a risk.','Boxes in the queue come from earlier weeks. They run on the same line as the new ones.']),
    tip:$t('Kun toimitukset kulkevat, IT-pulssi seuraa muutamaa mittaria kuukausittain: läpimenoaikaa, jonoa ja häiriöiden hintaa.','Once deliveries flow, IT-pulssi tracks a few measures monthly: lead time, queue and the cost of incidents.')}
 ];
 const UPG=[
@@ -36,7 +37,7 @@ const UPG=[
   {id:'lisa',name:$t('Lisälisenssi koneille','Extra machine licence'),price:1200,svc:$t('IT-kilpailutukset','IT procurement'),desc:$t('Kolmas kone käyttöön.','A third machine comes into use.')},
   {id:'bak',name:$t('Testattu varmuuskopio','Tested backup'),price:600,svc:$t('Tietoturva ja varautuminen','Security and preparedness'),desc:$t('Jos järjestelmä kaatuu, palautus kestää sekunteja eikä puolta viikkoa.','If the system fails, the restore takes seconds, not half a week.')},
   {id:'mfa',name:$t('Monivaiheinen tunnistautuminen','Multi-factor authentication'),price:400,svc:$t('Tietoturva ja varautuminen','Security and preparedness'),desc:$t('Varastettu salasana ei yksin riitä kirjautumiseen.','A stolen password alone is not enough to sign in.')},
-  {id:'hire',name:$t('Lisätyöntekijä','Extra worker'),price:1000,svc:$t('IT-johtaja palveluna','IT leadership as a service'),desc:$t('Seitsemäs työntekijä halliin.','A seventh worker joins the floor.')}
+  {id:'crm',name:$t('CRM ja markkinointiautomaatio','CRM and marketing automation'),price:700,svc:$t('IT360-kartoitus','IT360 assessment'),desc:$t('Myyjät tuovat tilauksia nopeammin: 4,0 → 2,6 s tilausta kohden.','Salespeople bring in orders faster: 4.0 → 2.6 s per order.')}
 ];
 const SKIN=['#f1c7a5','#d9a37e','#a8714f','#7a4b33','#f5d6bd','#c58b64','#8d5a3c'];
 let api,G=null,raf=0,last=0;
@@ -87,8 +88,8 @@ function stop(){cancelAnimationFrame(raf);raf=0;if(G)G.phase='off'}
 function intro(){
   R.showPanel(`<div class="kick">DELIVER · ${$t('4 viikkoa','4 weeks')}</div><h2>${$t('Pidä tilaukset liikkeessä','Keep orders moving')}</h2>
   <p>${$t('Johdat konepajaa neljä viikkoa. Laatikot kulkevat tarkistuksen, koneiden sekä laadun ja lavauksen kautta rekkaan. Uusi asiakas aloittaa viikolla 2.','You run a machine shop for four weeks. Boxes go through checking, the machines and quality and packing onto the truck. A new customer starts in week 2.')}</p>
-  <ul>${$t(['Raahaa työntekijä asemalta toiselle, tai napauta työntekijää ja sitten asemaa.','Laatikot kasaantuvat hitaimman aseman eteen. Siirrä väkeä sinne.','Hoida Excel-katkot napauttamalla niitä ja lue Saapuneet: osa viesteistä on huijauksia.','Viikkojen välissä voit investoida.'],
-    ['Drag a worker from one station to another, or tap a worker and then a station.','Boxes pile up in front of the slowest station. Move people there.','Clear Excel stoppages by tapping them and read your inbox: some messages are scams.','Between weeks you can invest.']).map(x=>`<li>${x}</li>`).join('')}</ul>
+  <ul>${$t(['Raahaa työntekijä asemalta toiselle, tai napauta työntekijää ja sitten asemaa.','Kun tilauksia on vähän, siirrä väkeä myyntiin. Kun tilauksia tulee paljon, siirrä väki pullonkaulaan.','Rekrytointi tuo lisää väkeä, mutta maksaa ja on riski.','Hoida Excel-katkot ja kiiretilaukset ja lue Saapuneet: osa viesteistä on huijauksia.'],
+    ['Drag a worker from one station to another, or tap a worker and then a station.','When orders are scarce, move people into sales. When orders pour in, move people to the bottleneck.','Recruiting adds staff, but it costs money and carries risk.','Handle Excel stoppages and rush orders, and read your inbox: some messages are scams.']).map(x=>`<li>${x}</li>`).join('')}</ul>
   <div class="tip"><b>${$t('Tavoite','Goal')}</b>${$t(`Kassa pysyy plussalla joka viikon lopussa ja vähintään ${pc(GOAL_ON_TIME*100)} Laakeritalon tilauksista lähtee samalla viikolla.`,`Cash stays positive at the end of every week and at least ${pc(GOAL_ON_TIME*100)} of Laakeritalo’s orders ship in the same week.`)}</div>
   ${R.note('w5')}
   <div class="row"><button class="btn" id="go">${$t('Aloita','Start')}</button><button class="btn ghost" id="rl">${$t('Säännöt','Rules')}</button><button class="btn ghost" id="toHub">${$t('Päävalikkoon','Main menu')}</button></div>`);
@@ -99,8 +100,8 @@ function newGame(){
   const w=W5();w.round=0;w.snap=null;R.persist();api.clearLog();
   G={w:0,kassa:START,start:START,up:{},workers:[],boxes:[],moving:[],jobs:{T:[],S:[],K:[],A:[]},msgs:0,msgTimer:0,
     clicked:[],reported:0,acked:[],confirmed:false,uuTot:0,uuOn:0,shipTot:0,sakot:0,scamLoss:0,refunds:0,spent:0,hist:[],cashOk:true,
-    floats:[],sel:null,drag:null,hits:[],excel:{},outage:0,outageMax:0,inbox:[],read:{},phase:'plan',t:0,seq:0,moved:0};
-  const place=[['T',0],['T',1],['K',0],['K',1],['K',2],['A',0]];
+    hires:0,sold:0,urgOk:0,urgTot:0,salaries:0,floats:[],sel:null,drag:null,hits:[],excel:{},outage:0,outageMax:0,inbox:[],read:{},phase:'plan',t:0,seq:0,moved:0};
+  const place=[['T',0],['T',1],['K',0],['K',1],['A',0],['M',0]];
   place.forEach(([st,slot],i)=>G.workers.push({id:i,st,slot,x:0,y:0,walk:0,skin:SKIN[i%SKIN.length]}));
   weekIntro();
 }
@@ -131,7 +132,7 @@ function planWeek(){
   let s=w*7919+13;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
   for(let i=list.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
   const span=WEEK()*.8;G.arrivals=list.map((k,i)=>({k,t:.6+i*span/list.length}));
-  G.pendingUU=[];G.wk={ship:0,dem:list.length,uu:WK.dem.uu,uuOn:0,rev:0,av:WK.dem.av,avOn:0};
+  G.pendingUU=[];G.wk={ship:0,dem:list.length,uu:WK.dem.uu,uuOn:0,rev:0,av:WK.dem.av,avOn:0,sold:0,urgOk:0};G.urgEv=(WK.urgent||[]).map(t=>({t,done:false}));G.salesAcc=0;
   G.mails=WK.mail.map(([id,t])=>({id,t,done:false}));G.excelEv=WK.excel.map(([st,t])=>({st,t,done:false}));
   G.msgTimer=1.5;G.outage=0;G.outageDone=false;
   ctrls();hud();draw();
@@ -140,8 +141,10 @@ function planWeek(){
 }
 function ctrls(){
   const unread=G.inbox.filter(m=>!G.read[m]).length;
-  const c=api.ctrl(G.phase==='plan'?`<button class="btn pulse" id="d5go">${$t('Aloita viikko','Start the week')} ${G.w+1}</button><button class="btn ghost" id="d5ib">✉ ${$t('Saapuneet','Inbox')}${unread?` (${unread})`:''}</button>`
-    :`<button class="btn ghost${unread?' pulse':''}" id="d5ib">✉ ${$t('Saapuneet','Inbox')}${unread?` (${unread})`:''}</button>`);
+  const hb=`<button class="btn ghost" id="d5hire" ${G.workers.length>=MAXW?'disabled':''}>+ ${$t('Rekrytoi','Recruit')} ${eur(HIRE)}</button>`;
+  const c=api.ctrl(G.phase==='plan'?`<button class="btn pulse" id="d5go">${$t('Aloita viikko','Start week')} ${G.w+1}</button><button class="btn ghost" id="d5ib">✉${unread?` ${unread}`:''}</button>${hb}`
+    :`<button class="btn ghost${unread?' pulse':''}" id="d5ib">✉ ${$t('Saapuneet','Inbox')}${unread?` (${unread})`:''}</button>${hb}`);
+  c.querySelector('#d5hire').onclick=hire;
   const go=c.querySelector('#d5go');if(go)go.onclick=()=>{G.phase='run';ctrls();SFX.shield();api.log('ok',$t('Viikko käynnissä. Tilauksia saapuu.','The week is running. Orders are coming in.'))};
   c.querySelector('#d5ib').onclick=openInbox;
 }
@@ -154,11 +157,14 @@ function layout(){
     L.dock={x:10,y:10,w:120,h:330};
     ['T','S','K'].forEach((k,i)=>{const x=142+i*216;L.st[k]={x,y:10,w:204,h:330}});
     L.truck={x:790,y:10,w:180,h:330};L.st.A={x:10,y:352,w:560,h:108};L.mail={x:582,y:352,w:388,h:108};
+    L.dock.slots=[{x:L.dock.x+32,y:L.dock.y+232},{x:L.dock.x+88,y:L.dock.y+232},{x:L.dock.x+60,y:L.dock.y+284}];
   }else{
-    L.dock={x:10,y:8,w:400,h:62};
-    ['T','S','K'].forEach((k,i)=>{L.st[k]={x:10,y:82+i*162,w:400,h:150}});
-    L.truck={x:10,y:570,w:400,h:84};L.st.A={x:10,y:666,w:258,h:96};L.mail={x:278,y:666,w:132,h:96};
+    L.H=800;L.dock={x:10,y:8,w:400,h:92};
+    ['T','S','K'].forEach((k,i)=>{L.st[k]={x:10,y:112+i*162,w:400,h:150}});
+    L.truck={x:10,y:600,w:400,h:84};L.st.A={x:10,y:696,w:258,h:96};L.mail={x:278,y:696,w:132,h:96};
+    L.dock.slots=[{x:L.dock.x+290,y:L.dock.y+52},{x:L.dock.x+336,y:L.dock.y+52},{x:L.dock.x+382,y:L.dock.y+52}];
   }
+  L.st.M=L.dock;
   // aseman sisäiset alueet: jono, työpiste, paikat työntekijöille tai koneille
   for(const k of ['T','S','K']){const s=L.st[k];
     if(land){s.q={x:s.x+8,y:s.y+46,w:s.w-16,h:104};s.work={x:s.x+8,y:s.y+158,w:s.w-16,h:66};
@@ -178,6 +184,7 @@ function capWeek(k){ // montako tilausta asema ehtii viikossa nykyisellä väell
 }
 function speed(k){let v=1;if(G.excel[k])v*=.5;if(k==='S'&&G.outage>0)v*=G.acked.includes('huolto')?.4:0;return v}
 function servers(k){return k==='S'?machines():G.workers.filter(w=>w.st===k&&!w.walk).length}
+function capM(){return Math.floor(servers('M')*WEEK()*.85/(lv('crm')?DUR.Mcrm:DUR.M))}
 function queue(k){return G.boxes.filter(b=>b.at===k)}
 function step(dt){
   const WK=WEEKS[G.w];G.t+=dt;
@@ -194,6 +201,12 @@ function step(dt){
     G.outage=G.outageMax=d;SFX.hit();
     api.log('warn',$t(`Päivitys epäonnistui. Koneet odottavat palautusta noin ${d} s.`,`The update failed. The machines wait for the restore for about ${d} s.`))}
   if(G.outage>0){G.outage=Math.max(0,G.outage-dt);if(!G.outage)api.log('ok',$t('Järjestelmä palautettu. Koneet käynnissä.','System restored. Machines running.'))}
+  // myynti tuo lisätilauksia viikon alkuosassa
+  if(G.t<WEEK()*.85){G.salesAcc=(G.salesAcc||0)+dt*servers('M')/(lv('crm')?DUR.Mcrm:DUR.M);
+    while(G.salesAcc>=1){G.salesAcc-=1;spawn('va');G.wk.dem++;G.wk.sold++;G.sold++;G.floats.push({x:G.L.dock.x+G.L.dock.w*(G.L.land?.5:.7),y:G.L.dock.y+20,t:$t('+1 tilaus','+1 order'),l:.9,c:'#8FC9AE'})}}
+  // kiiretilaukset
+  for(const u of G.urgEv)if(!u.done&&u.t<=G.t){u.done=true;const b=spawn('av');b.urgent=true;b.dl=G.t+URGENT_T;G.wk.dem++;G.urgTot++;SFX.warn();
+    api.log('warn',$t('Kiiretilaus Teräsmyllyltä: rekkaan 20 sekunnissa. Napauta punaista laatikkoa jonossa.','Rush order from Teräsmylly: onto the truck within 20 seconds. Tap the red box in the queue.'))}
   // asiakaspalvelun viestit
   G.msgTimer-=dt;if(G.msgTimer<=0){G.msgTimer=3.4;G.msgs++}
   // asemat
@@ -213,14 +226,15 @@ function step(dt){
   for(const f of G.floats){f.l-=dt;f.y-=24*dt}G.floats=G.floats.filter(f=>f.l>0);
   if(G.t>=WEEK())endWeek();
 }
-function spawn(k){const b={id:G.seq++,k,w:G.w,at:'move'};const L=G.L;
-  G.moving.push({box:b,to:'T',p:0,dur:.9,from:[L.dock.x+L.dock.w*(L.land?.5:.12),L.dock.y+L.dock.h*(L.land?.15:.5)]});
-  if(k==='uu')G.uuTot++}
+function spawn(k){const b={id:G.seq++,k,w:G.w,at:'move'};const L=G.L;const sp=L.land?[L.dock.x+L.dock.w*.5,L.dock.y+40]:[L.dock.x+120,L.dock.y+40];
+  G.moving.push({box:b,to:'T',p:0,dur:.9,from:sp});
+  if(k==='uu')G.uuTot++;return b}
 function done(k,b){const nx={T:'S',S:'K',K:'R'}[k],L=G.L,s=L.st[k];
   G.moving.push({box:b,to:nx,p:0,dur:.7,from:[s.work.x+s.work.w/2,s.work.y+s.work.h/2]})}
 function ship(b){const c=CU[b.k],v=c.price;G.kassa+=v;G.wk.ship++;G.wk.rev+=v;G.shipTot++;
   if(b.k==='uu'&&b.w===G.w){G.wk.uuOn++;G.uuOn++}if(b.k==='av'&&b.w===G.w)G.wk.avOn++;
-  const t=G.L.truck;G.floats.push({x:t.x+t.w/2,y:t.y+20,t:'+'+v+' €',l:1,c:'#E5B65D'});if(G.wk.ship%3===1)SFX.coin()}
+  const t=G.L.truck;G.floats.push({x:t.x+t.w/2,y:t.y+20,t:'+'+v+' €',l:1,c:'#E5B65D'});
+  if(b.urgent&&G.t<=b.dl){G.kassa+=URGENT_BONUS;G.urgOk++;G.wk.urgOk=(G.wk.urgOk||0)+1;G.floats.push({x:t.x+t.w/2,y:t.y+44,t:$t('Kiire ajallaan','Rush on time')+' +'+URGENT_BONUS+' €',l:1.6,c:'#8FC9AE'});SFX.win()}if(G.wk.ship%3===1)SFX.coin()}
 function endWeek(){
   G.phase='end';const w=G.w,WK=WEEKS[w];
   // Laakeritalon vahvistamatta jääneet tilaukset menetetään
@@ -230,17 +244,21 @@ function endWeek(){
   if(G.wk.avOn<WK.dem.av){sak+=CU.av.sakko;lines.push($t(`Teräsmyllyn toimitus myöhästyi: sakko ${eur(CU.av.sakko)}.`,`Teräsmylly’s delivery was late: penalty ${eur(CU.av.sakko)}.`))}
   if(lostUU)lines.push($t(`Laakeritalon ${lostUU} tilausta jäi tulematta, koska tilausta ei vahvistettu.`,`${lostUU} Laakeritalo orders never arrived because the order was not confirmed.`));
   const ref=G.msgs*MSG_REFUND;if(ref)lines.push($t(`${G.msgs} asiakkaan viestiä jäi vastaamatta: hyvitykset ${eur(ref)}.`,`${G.msgs} customer messages went unanswered: refunds ${eur(ref)}.`));
-  G.kassa-=FIXED+sak+ref;G.sakot+=sak;G.refunds+=ref;G.msgs=0;
+  const extra=Math.max(0,G.workers.length-BASEW),sal=extra*SALARY;if(sal)lines.push($t(`Lisäväen palkat: ${extra} × ${eur(SALARY)}.`,`Extra staff wages: ${extra} × ${eur(SALARY)}.`));
+  if(G.wk.sold)lines.unshift($t(`Myynti toi ${G.wk.sold} lisätilausta.`,`Sales brought in ${G.wk.sold} extra orders.`));
+  // rekrytoinnin riski: osa uusista lähtee kilpailijalle viikon lopussa
+  const leave=G.workers.filter(x=>x.hiredW===w&&x.risky);for(const x of leave){G.workers.splice(G.workers.indexOf(x),1);lines.push($t('Uusi työntekijä lähti kilpailijalle. Rekrytointimaksu meni hukkaan.','A new hire left for a competitor. The recruitment fee was wasted.'))}
+  G.kassa-=FIXED+sak+ref+sal;G.sakot+=sak;G.refunds+=ref;G.salaries+=sal;G.msgs=0;
   G.excel={};const queueN=G.boxes.length+G.jobs.T.length+G.jobs.S.length+G.jobs.K.length+G.moving.length;
   if(G.kassa<0)G.cashOk=false;
   G.hist.push({ship:G.wk.ship,dem:G.wk.dem,queue:queueN,kassa:G.kassa});
   R.track('round_complete',{world:5,round:w+1,secs:Math.round(G.t)});
   const ok=G.wk.ship>=G.wk.dem;SFX[ok?'win':'warn']();hud();draw();
   const rows=[[$t('Toimitettu','Delivered'),`${G.wk.ship} / ${G.wk.dem}`],[$t('Myynti','Sales'),eur(G.wk.rev)],[$t('Kiinteät kulut','Fixed costs'),'−'+eur(FIXED)]];
-  if(sak)rows.push([$t('Sakot','Penalties'),'−'+eur(sak)]);if(ref)rows.push([$t('Hyvitykset','Refunds'),'−'+eur(ref)]);
+  if(sak)rows.push([$t('Sakot','Penalties'),'−'+eur(sak)]);if(sal)rows.push([$t('Lisäväen palkat','Extra staff wages'),'−'+eur(sal)]);if(G.wk.urgOk)rows.push([$t('Kiirebonukset','Rush bonuses'),'+'+eur(G.wk.urgOk*URGENT_BONUS)]);if(ref)rows.push([$t('Hyvitykset','Refunds'),'−'+eur(ref)]);
   const last=w===3;
   R.showPanel(`<div class="kick">${$t('Viikko','Week')} ${w+1}/4 · ${$t('tulos','result')}</div><h2>${G.wk.ship} ${$t('tilausta rekassa','orders on the truck')}</h2>
-   ${lines.length?`<div class="alert">${lines.join(' ')}</div>`:`<p>${$t('Kaikki toimitukset lähtivät ajallaan.','Every delivery left on time.')}</p>`}
+   ${lines.length?`<div class="alert">${lines.join(' ')}</div>`:''}${!sak?`<p>${$t('Sopimusasiakkaiden toimitukset lähtivät ajallaan.','Contract customers’ deliveries left on time.')}</p>`:''}
    ${queueN?`<p class="small">${$t(`Jonoon jäi ${queueN} tilausta. Ne jatkavat ensi viikolla.`,`${queueN} orders stayed in the queue. They continue next week.`)}</p>`:''}
    <table class="tbl">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}<tr><td><b>${$t('Kassa','Cash')}</b></td><td><b style="color:${G.kassa<0?'var(--terra)':'inherit'}">${eur(G.kassa)}</b></td></tr></table>
    ${G.kassa<0?`<p class="small">${$t('Kassa on miinuksella. Tavoite jää saavuttamatta, mutta voit pelata kuun loppuun.','Cash is negative. The goal is missed, but you can play to the end of the month.')}</p>`:''}
@@ -254,16 +272,24 @@ function shop(){
    <div class="shop">${UPG.map(u=>{const own=lv(u.id),can=G.kassa>=u.price;return `<div class="up"><h4>${u.name}</h4><p>${u.desc}</p><p class="small" style="color:var(--gold)">Roivo: ${u.svc}</p><div class="buy"><b>${own?$t('Käytössä','In use'):eur(u.price)}</b>${own?'':`<button class="btn" data-buy="${u.id}" ${can?'':'disabled'}>${$t('Osta','Buy')}</button>`}</div></div>`}).join('')}</div>
    <div class="row"><button class="btn" id="next">${$t('Viikko','Week')} ${w+2}: ${WEEKS[w+1].name}</button></div>`,true);
    $('#panel').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const u=UPG.find(x=>x.id===b.dataset.buy);if(G.kassa<u.price)return;G.kassa-=u.price;G.spent+=u.price;G.up[u.id]=1;
-     if(u.id==='hire')G.workers.push({id:G.workers.length,st:'A',slot:freeSlot('A')??0,x:0,y:0,walk:0,skin:SKIN[6]});
      R.track('upgrade',{id:u.id});SFX.buy();draw_()});
    $('#next').onclick=()=>{R.hidePanel();G.w++;W5().round=G.w;R.persist();weekIntro()}};
   draw_();
 }
-function freeSlot(st){const cap=st==='A'?3:4,used=G.workers.filter(w=>w.st===st).map(w=>w.slot);for(let i=0;i<cap;i++)if(!used.includes(i))return i;return null}
+function freeSlot(st){const cap=st==='A'||st==='M'?3:4,used=G.workers.filter(w=>w.st===st).map(w=>w.slot);for(let i=0;i<cap;i++)if(!used.includes(i))return i;return null}
 function moveWorker(wk,st){
-  if(st===wk.st||!['T','K','A'].includes(st))return false;
+  if(st===wk.st||!['T','K','A','M'].includes(st))return false;
   const s=freeSlot(st);if(s==null){api.log('warn',$t(`${STN[st]} on täynnä.`,`${STN[st]} is full.`));return false}
   const p=slotPos(wk);wk.fx=p.x;wk.fy=p.y;wk.st=st;wk.slot=s;wk.walk=G.phase==='run'?.8:0;wk.walk0=wk.walk;G.moved++;SFX.shield();return true}
+function hire(){
+  if(G.workers.length>=MAXW){api.log('warn',$t('Halli on täynnä.','The floor is full.'));return}
+  const caps={T:capWeek('T'),K:capWeek('K')},order=['T','K'].sort((a,b)=>caps[a]-caps[b]).concat(['M','A']);
+  const st=order.find(k=>freeSlot(k)!=null);if(!st){api.log('warn',$t('Vapaita paikkoja ei ole.','No free places.'));return}
+  G.kassa-=HIRE;G.hires++;const L=G.L;
+  const w={id:G.workers.length+G.hires*10,st,slot:freeSlot(st),x:0,y:0,skin:SKIN[(G.hires+3)%SKIN.length],hiredW:G.w,risky:G.hires%3===2,
+    fx:L.dock.x+20,fy:L.dock.y+L.dock.h/2,walk:G.phase==='run'?5:0,walk0:5};
+  G.workers.push(w);SFX.buy();R.track('w5_hire',{n:G.hires});
+  api.log('info',G.phase==='run'?$t(`Rekrytointi ${eur(HIRE)}. Uusi työntekijä aloittaa perehdytyksen jälkeen (${STN[st]}).`,`Recruited for ${eur(HIRE)}. The new worker starts after onboarding (${STN[st]}).`):$t(`Rekrytointi ${eur(HIRE)}: uusi työntekijä asemalle ${STN[st]}.`,`Recruited for ${eur(HIRE)}: new worker at ${STN[st]}.`));ctrls()}
 function slotPos(wk){const s=G.L.st[wk.st].slots[wk.slot];return{x:s.x,y:s.y}}
 
 // ---------- viestit ----------
@@ -303,7 +329,7 @@ function finish(){
   const gain=Math.max(0,G.kassa-G.start);SAVE.cash+=gain;
   R.track('world_complete',{world:5,score,goal:goal?1:0});R.track('w5_stars',{stars});
   if(['w1','w2','w3','w4','w5'].every(k=>SAVE[k]&&SAVE[k].done)&&goal)R.track('game_complete');R.persist();
-  const dem=WEEKS.reduce((a,W)=>a+W.dem.av+W.dem.va+W.dem.uu,0);
+  const dem=WEEKS.reduce((a,W)=>a+W.dem.av+W.dem.va+W.dem.uu,0)+G.sold+G.urgTot;
   const losses=[[G.sakot,$t('Sopimussakot','Contract penalties')],[G.scamLoss,$t('Maksut huijareille','Payments to scammers')],[G.refunds,$t('Hyvitykset vastaamattomista viesteistä','Refunds for unanswered messages')]].sort((a,b)=>b[0]-a[0]);
   const cl=[];
   if(G.clicked.includes('uutinen'))cl.push($t('Avasit uutislinkin viikolla 1. Hyökkääjä odotti järjestelmässä ja pidensi häiriötä.','You opened the news link in week 1. The attacker waited in the system and made the outage longer.'));
@@ -312,7 +338,7 @@ function finish(){
   if(G.clicked.includes('ceo'))cl.push($t('Maksoit toimitusjohtajan nimissä tulleen laskun. Oikea toimitusjohtaja ei ollut lähettänyt sitä.','You paid an invoice sent in the managing director’s name. The real managing director never sent it.'));
   R.showPanel(`<div class="kick">DELIVER · ${$t('kuukauden tulos','month result')}</div><h2>${goal?$t('Tavoite saavutettu','Goal reached'):$t('Tavoite jäi saavuttamatta','Goal missed')}</h2>
    <div class="stars" aria-label="${stars}/3">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
-   <table class="tbl"><tr><td>${$t('Toimitettu','Delivered')}</td><td>${G.shipTot} / ${dem}</td></tr><tr><td>${$t('Laakeritalon tilauksista ajallaan','Laakeritalo orders on time')}</td><td>${pc(onTime*100)}</td></tr><tr><td>${$t('Kassa kuun lopussa','Cash at month end')}</td><td>${eur(G.kassa)}</td></tr><tr><td>${$t('Ilmoitetut huijaukset','Scams reported')}</td><td>${G.reported}/4</td></tr><tr><td><b>${$t('Pisteet','Points')}</b></td><td><b>${num(score)}</b></td></tr></table>
+   <table class="tbl"><tr><td>${$t('Toimitettu','Delivered')}</td><td>${G.shipTot} / ${dem}</td></tr><tr><td>${$t('Laakeritalon tilauksista ajallaan','Laakeritalo orders on time')}</td><td>${pc(onTime*100)}</td></tr><tr><td>${$t('Kassa kuun lopussa','Cash at month end')}</td><td>${eur(G.kassa)}</td></tr><tr><td>${$t('Myynnin tuomat tilaukset','Orders from sales')}</td><td>${G.sold}</td></tr><tr><td>${$t('Kiiretilauksia ajallaan','Rush orders on time')}</td><td>${G.urgOk}/${G.urgTot}</td></tr><tr><td>${$t('Rekrytoinnit','Recruits')}</td><td>${G.hires}</td></tr><tr><td>${$t('Ilmoitetut huijaukset','Scams reported')}</td><td>${G.reported}/4</td></tr><tr><td><b>${$t('Pisteet','Points')}</b></td><td><b>${num(score)}</b></td></tr></table>
    ${losses[0][0]>0?`<div class="tip"><b>${$t('Suurin menetys','Biggest loss')}</b>${losses[0][1]}: ${eur(losses[0][0])}</div>`:''}
    ${cl.length?`<div class="alert">${cl.join(' ')}</div>`:''}
    <p class="small">${$t(`Tähdet: kaksi ${num(STAR2)}, kolme ${num(STAR3)} pistettä. Tavoitteen pitää täyttyä.`,`Stars: two from ${num(STAR2)}, three from ${num(STAR3)} points. The goal must be met.`)}</p>
@@ -343,7 +369,7 @@ function pause(){G.phase='pause';R.showPanel(`<div class="kick">${$t('Tauko','Pa
 // ---------- syöte ----------
 function lpos(e){const r=api.cv.getBoundingClientRect();return[(e.clientX-r.left)/G.sc,(e.clientY-r.top)/G.sc]}
 const inR=(p,r)=>p[0]>=r.x&&p[0]<=r.x+r.w&&p[1]>=r.y&&p[1]<=r.y+r.h;
-function stationAt(p){for(const k of ['T','S','K','A'])if(inR(p,G.L.st[k]))return k;return null}
+function stationAt(p){for(const k of ['T','S','K','A','M'])if(inR(p,G.L.st[k]))return k;return null}
 function workerAt(p){let best=null,bd=26;for(const w of G.workers){const q=wpos(w),d=Math.hypot(q.x-p[0],q.y-4-p[1]);if(d<bd){bd=d;best=w}}return best}
 addEventListener('pointerdown',e=>{if(!G||!api||e.target!==api.cv||!['plan','run'].includes(G.phase))return;const p=lpos(e);
   const wk=workerAt(p);if(wk){G.drag={w:wk,x0:p[0],y0:p[1],x:p[0],y:p[1],moved:false};try{api.cv.setPointerCapture(e.pointerId)}catch(_){}return}
@@ -385,6 +411,9 @@ function box(x,c,cx,cy,s,k,a=1){c.globalAlpha=a;c.fillStyle='rgba(0,0,0,.25)';c.
   c.fillStyle=k==='uu'?'#d8a64a':'#c58f5b';R.rr(c,cx-s/2,cy-s/2,s,s,3);c.fill();
   c.fillStyle=CU[k].tape;c.fillRect(cx-s/2,cy-2.5,s,5);c.fillStyle='rgba(255,255,255,.18)';c.fillRect(cx-s/2,cy-s/2,s,3);
   if(k==='uu'){c.fillStyle='#2a1640';c.font=`900 ${Math.round(s*.6)}px Figtree`;c.textAlign='center';c.fillText('★',cx,cy+s*.22)}c.globalAlpha=1}
+function urg(c,b,cx,cy,s){if(!b.urgent)return;const left=Math.max(0,b.dl-G.t),late=left<=0;
+  c.strokeStyle=late?'#7a6a80':'#ff4d3d';c.lineWidth=2.5;R.rr(c,cx-s/2-3,cy-s/2-3,s+6,s+6,5);c.stroke();
+  c.fillStyle=late?'#7a6a80':'#ff4d3d';c.font='900 10px Figtree';c.textAlign='center';c.fillText(late?'×':Math.ceil(left)+'s',cx,cy-s/2-6)}
 function person(c,x,y,skin,sel,walking,t,dim){
   c.save();c.translate(x,y);if(dim)c.globalAlpha=.55;
   c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(0,15,11,4,0,0,7);c.fill();
@@ -415,17 +444,17 @@ function draw(){
   const chain=[L.dock,L.st.T,L.st.S,L.st.K,L.truck].map(ctr);
   c.beginPath();chain.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke();
   c.setLineDash([6,10]);c.lineDashOffset=-(t*30)%16;c.strokeStyle='rgba(255,201,156,.35)';c.lineWidth=2;c.beginPath();chain.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke();c.setLineDash([]);
-  // tilauslaituri
-  panel(c,L.dock,false,false);c.fillStyle='#FFC99C';c.font='800 14px Figtree';c.textAlign='left';
-  c.fillText($t('TILAUKSET','ORDERS'),L.dock.x+10,L.dock.y+20);
-  c.font='600 12px Figtree';c.fillStyle='#b9a3a0';
-  const left=G.arrivals?G.arrivals.length:0;
-  if(L.land){c.fillText($t(`Tulossa ${left}`,`Coming ${left}`),L.dock.x+10,L.dock.y+38);
-    let y=L.dock.y+60;for(const k of ['av','va','uu']){if(!WEEKS[G.w].dem[k])continue;box(0,c,L.dock.x+20,y,14,k);c.fillStyle='#f6e7da';c.font='700 11px Figtree';c.textAlign='left';c.fillText(CU[k].short,L.dock.x+32,y+4);y+=24}
-    if(G.pendingUU&&G.pendingUU.length){c.fillStyle='#E5B65D';c.font='700 11px Figtree';wrap(c,$t(`${G.pendingUU.length} odottaa vahvistusta`,`${G.pendingUU.length} awaiting confirmation`),L.dock.x+10,y+8,L.dock.w-16,14)}}
-  else{c.fillText($t(`Tulossa ${left}`,`Coming ${left}`),L.dock.x+10,L.dock.y+40);let x=L.dock.x+120;
-    for(const k of ['av','va','uu']){if(!WEEKS[G.w].dem[k])continue;box(0,c,x,L.dock.y+31,14,k);c.fillStyle='#f6e7da';c.font='700 11px Figtree';c.textAlign='left';c.fillText(CU[k].short,x+11,L.dock.y+35);x+=c.measureText(CU[k].short).width+30}
-    if(G.pendingUU&&G.pendingUU.length){c.fillStyle='#E5B65D';c.font='700 11px Figtree';c.textAlign='left';c.fillText($t(`${G.pendingUU.length} Laakeritalon tilausta odottaa vahvistusta`,`${G.pendingUU.length} Laakeritalo orders await confirmation`),L.dock.x+120,L.dock.y+54)}}
+  // myynti ja tilauslaituri
+  {const d=L.dock,nM=servers('M');panel(c,d,false,false);c.fillStyle='#FFC99C';c.font='800 15px Figtree';c.textAlign='left';c.fillText($t('Myynti','Sales'),d.x+10,d.y+20);
+   const left=G.arrivals?G.arrivals.length:0;c.font='600 12px Figtree';c.fillStyle='#b9a3a0';
+   const l1=$t(`Tulossa ${left}`,`Coming ${left}`),l2=nM?$t(`myynti tuo ~${capM()}/vk`,`sales bring ~${capM()}/wk`):$t('ei myyjiä','no salespeople');
+   if(L.land){c.fillText(l1,d.x+10,d.y+38);c.fillStyle=nM?'#8FC9AE':'#b9a3a0';wrap(c,l2,d.x+10,d.y+54,d.w-16,14);
+     let y=d.y+92;for(const k of ['av','va','uu']){if(!WEEKS[G.w].dem[k])continue;box(0,c,d.x+20,y,14,k);c.fillStyle='#f6e7da';c.font='700 11px Figtree';c.textAlign='left';c.fillText(CU[k].short,d.x+32,y+4);y+=22}
+     if(G.pendingUU&&G.pendingUU.length){c.fillStyle='#E5B65D';c.font='700 11px Figtree';wrap(c,$t(`${G.pendingUU.length} odottaa vahvistusta`,`${G.pendingUU.length} awaiting confirmation`),d.x+10,y+6,d.w-16,14)}}
+   else{c.fillText(`${l1} · `,d.x+10,d.y+40);const w1=c.measureText(`${l1} · `).width;c.fillStyle=nM?'#8FC9AE':'#b9a3a0';c.fillText(l2,d.x+10+w1,d.y+40);
+     let x=d.x+18;for(const k of ['av','va','uu']){if(!WEEKS[G.w].dem[k])continue;box(0,c,x,d.y+62,13,k);c.fillStyle='#f6e7da';c.font='700 11px Figtree';c.textAlign='left';c.fillText(CU[k].short,x+10,d.y+66);x+=c.measureText(CU[k].short).width+26}
+     if(G.pendingUU&&G.pendingUU.length){c.fillStyle='#E5B65D';c.font='700 11px Figtree';c.textAlign='left';c.fillText($t(`${G.pendingUU.length} Laakeritalon tilausta odottaa vahvistusta`,`${G.pendingUU.length} Laakeritalo orders await confirmation`),d.x+10,d.y+84)}}
+   for(const sl of d.slots){c.strokeStyle='rgba(143,201,174,.3)';c.setLineDash([4,4]);c.lineWidth=1.5;c.beginPath();c.ellipse(sl.x,sl.y+15,13,5,0,0,7);c.stroke();c.setLineDash([])}}
   // asemat
   for(const k of ['T','S','K']){const s=L.st[k],bott=caps[k]<dem&&k===minK,hot=qLen(k)>=6;
     panel(c,s,bott||hot,G.excel[k]||(k==='S'&&G.outage>0));
@@ -437,13 +466,13 @@ function draw(){
     const q=G.boxes.filter(b=>b.at===k),bs=L.land?18:17,cols=Math.floor(s.q.w/(bs+4)),maxN=cols*Math.floor(s.q.h/(bs+4));
     c.fillStyle='rgba(255,255,255,.03)';R.rr(c,s.q.x,s.q.y,s.q.w,s.q.h,8);c.fill();
     if(!q.length){c.fillStyle='rgba(185,163,160,.5)';c.font='600 11px Figtree';c.textAlign='center';c.fillText($t('jono tyhjä','queue empty'),s.q.x+s.q.w/2,s.q.y+s.q.h/2+4)}
-    q.slice(0,maxN).forEach((b,i)=>{const bx=s.q.x+6+(i%cols)*(bs+4)+bs/2,by=s.q.y+6+Math.floor(i/cols)*(bs+4)+bs/2;box(0,c,bx,by,bs,b.k);G.hits.push({t:'box',b,x:bx-bs/2,y:by-bs/2,w:bs,h:bs})});
+    q.slice(0,maxN).forEach((b,i)=>{const bx=s.q.x+6+(i%cols)*(bs+4)+bs/2,by=s.q.y+6+Math.floor(i/cols)*(bs+4)+bs/2;box(0,c,bx,by,bs,b.k);urg(c,b,bx,by,bs);G.hits.push({t:'box',b,x:bx-bs/2,y:by-bs/2,w:bs,h:bs})});
     if(q.length>maxN){c.fillStyle='#ff8f7a';c.font='800 12px Figtree';c.textAlign='right';c.fillText('+'+(q.length-maxN),s.q.x+s.q.w-4,s.q.y+s.q.h-4)}
     if(q.length){c.fillStyle=hot?'#ff8f7a':'#b9a3a0';c.font='700 11px Figtree';c.textAlign='left';c.fillText($t(`jonossa ${q.length}`,`${q.length} queued`),s.q.x+4,s.q.y+s.q.h+12>s.y+s.h?s.q.y-4:s.q.y+s.q.h+12)}
     // työpiste
     c.fillStyle='rgba(143,201,174,.07)';R.rr(c,s.work.x,s.work.y,s.work.w,s.work.h,8);c.fill();
     const jobs=G.jobs[k];jobs.forEach((j,i)=>{const n=Math.max(1,jobs.length),bx=s.work.x+s.work.w*(i+.5)/n,by=s.work.y+s.work.h/2;
-      box(0,c,bx,by-4,16,j.box.k);c.fillStyle='rgba(255,255,255,.15)';c.fillRect(bx-12,by+10,24,4);c.fillStyle='#8FC9AE';c.fillRect(bx-12,by+10,24*Math.min(1,j.t),4)});
+      box(0,c,bx,by-4,16,j.box.k);urg(c,j.box,bx,by-4,16);c.fillStyle='rgba(255,255,255,.15)';c.fillRect(bx-12,by+10,24,4);c.fillStyle='#8FC9AE';c.fillRect(bx-12,by+10,24*Math.min(1,j.t),4)});
     // koneet tai työntekijöiden paikat
     if(k==='S'){for(let i=0;i<machines();i++){const sl=s.slots[i];machine(c,sl.x,sl.y,G.jobs.S.length>i,G.outage>0,t)}
       if(G.outage>0){c.fillStyle='#ff6b5a';c.font='800 13px Figtree';c.textAlign='center';c.fillText($t(`Järjestelmä alhaalla ${Math.ceil(G.outage)} s`,`System down ${Math.ceil(G.outage)} s`),s.work.x+s.work.w/2,s.work.y-4>s.y+24?s.work.y-4:s.y+s.h-8)}}
@@ -477,16 +506,16 @@ function draw(){
    else if(G.wk&&G.wk.uu){c.fillStyle='#E5B65D';c.font='800 12px Figtree';c.fillText(`★ ${G.wk.uuOn} / ${G.wk.uu}`,r.x+10,r.y+74)}}
   // liikkuvat laatikot
   for(const m of G.moving){const to=m.to==='R'?ctr(L.truck):m.to==='T'||m.to==='S'||m.to==='K'?[L.st[m.to].q.x+14,L.st[m.to].q.y+14]:ctr(L.truck);
-    const k=m.p,x=m.from[0]+(to[0]-m.from[0])*k,y=m.from[1]+(to[1]-m.from[1])*k-Math.sin(k*Math.PI)*12;box(0,c,x,y,16,m.box.k)}
+    const k=m.p,x=m.from[0]+(to[0]-m.from[0])*k,y=m.from[1]+(to[1]-m.from[1])*k-Math.sin(k*Math.PI)*12;box(0,c,x,y,16,m.box.k);urg(c,m.box,x,y,16)}
   // työntekijät
   const order=[...G.workers].sort((a,b)=>wpos(a).y-wpos(b).y);
-  for(const w of order){const p=wpos(w);person(c,p.x,p.y,w.skin,G.sel===w,!!w.walk||(G.drag&&G.drag.w===w&&G.drag.moved),t,false)}
+  for(const w of order){const p=wpos(w);person(c,p.x,p.y,w.skin,G.sel===w,!!w.walk||(G.drag&&G.drag.w===w&&G.drag.moved),t,false);if(w.hiredW===G.w){c.fillStyle='#8FC9AE';c.font='800 9px Figtree';c.textAlign='center';c.fillText(w.walk>.9?$t('perehdytys','onboarding'):$t('UUSI','NEW'),p.x,p.y-26)}}
   // pudotuskohteen korostus
-  if((G.drag&&G.drag.moved)||G.sel){const p=G.drag?[G.drag.x,G.drag.y]:null;for(const k of ['T','K','A']){const s=L.st[k];const over=p&&inR(p,s);if(over||G.sel){c.strokeStyle=over?'#E5B65D':'rgba(229,182,93,.35)';c.lineWidth=over?3:1.5;c.setLineDash([8,6]);R.rr(c,s.x+3,s.y+3,s.w-6,s.h-6,12);c.stroke();c.setLineDash([])}}}
+  if((G.drag&&G.drag.moved)||G.sel){const p=G.drag?[G.drag.x,G.drag.y]:null;for(const k of ['T','K','A','M']){const s=L.st[k];const over=p&&inR(p,s);if(over||G.sel){c.strokeStyle=over?'#E5B65D':'rgba(229,182,93,.35)';c.lineWidth=over?3:1.5;c.setLineDash([8,6]);R.rr(c,s.x+3,s.y+3,s.w-6,s.h-6,12);c.stroke();c.setLineDash([])}}}
   for(const f of G.floats){c.globalAlpha=Math.min(1,f.l*1.5);c.fillStyle=f.c||'#f6e7da';c.font='800 14px Figtree';c.textAlign='center';c.fillText(f.t,f.x,f.y)}c.globalAlpha=1;
 }
 function wrap(c,txt,x,y,maxW,lh){let line='';for(const w of txt.split(' ')){const t=line?line+' '+w:w;if(c.measureText(t).width>maxW&&line){c.fillText(line,x,y);y+=lh;line=w}else line=t}c.fillText(line,x,y)}
 
 R.worlds.w5={start,stop,_g:()=>G}; // _g: testauskäyttöön
-if(/[?&]testi/.test(location.search))window.__deliver={G:()=>G,moveWorker,handle,openInbox,step};
+if(/[?&]testi/.test(location.search))window.__deliver={G:()=>G,moveWorker,handle,openInbox,step,hire};
 }
