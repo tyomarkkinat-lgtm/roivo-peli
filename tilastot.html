@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Roivo Business Survival · tilastot</title>
+<style>
+:root{--bg:#0b0628;--card:#160c3a;--line:rgba(255,201,156,.2);--peach:#FFC99C;--gold:#E5B65D;--green:#8FC9AE;--terra:#DC7B60;--mute:#b9a3a0;--txt:#f6e7da}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;padding:20px}
+main{max-width:860px;margin:0 auto}h1{font:800 26px/1.1 Georgia,serif;color:var(--peach);margin:0 0 4px}h2{font-size:15px;color:var(--gold);margin:0 0 10px;text-transform:uppercase;letter-spacing:.06em}
+.sub{color:var(--mute);margin:0 0 18px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}.k{font-size:30px;font-weight:800}.l{color:var(--mute);font-size:13px}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}th{color:var(--mute);font-weight:600;font-size:13px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:120px}.bar{flex:1;background:var(--terra);border-radius:4px 4px 0 0;position:relative;min-width:8px}.bar span{position:absolute;top:-17px;left:0;right:0;text-align:center;font-size:11px;color:var(--txt)}
+.days{display:flex;gap:4px}.days div{flex:1;min-width:8px;text-align:center;font-size:10px;color:var(--mute);overflow:hidden}
+.err{color:var(--terra)}a{color:var(--peach)}
+</style></head><body><main>
+<h1>Roivo Business Survival</h1><p class="sub">Pelin tilastot. Luvut ovat anonyymejä: yksi istunto on yksi selainkäynti. <span id="upd"></span></p>
+<div id="out"><p class="l">Ladataan…</p></div>
+</main>
+<script>
+const URL_='https://syudzupegwyqkngpfged.supabase.co',KEY='sb_publishable_4UkK_uPEGZPmPtgqWv_z3A_xWmGY-IW';
+const W=['','Survive','Connect','Optimize','Defend & Grow','Deliver'],n=v=>(v||0).toLocaleString('fi-FI'),pc=(a,b)=>b?Math.round(a/b*100)+' %':'–';
+fetch(URL_+'/rest/v1/rpc/roivo_stats',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:'{}'})
+ .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+  const e=d.events||{},days=(d.by_day||[]).slice(-21),mx=Math.max(1,...days.map(x=>x.sessions));
+  document.getElementById('upd').textContent='Päivitetty '+new Date(d.updated).toLocaleString('fi-FI')+'.';
+  const lang=d.lang||{},diff=d.diff||{},dn={harj:'Harjoittelija',it:'IT-johtaja',legend:'CIO Legend'};
+  document.getElementById('out').innerHTML=`
+  <div class="grid">
+   <div class="card"><div class="k">${n(d.sessions)}</div><div class="l">Pelikertoja yhteensä</div></div>
+   <div class="card"><div class="k">${n(d.sessions_7d)}</div><div class="l">Viimeiset 7 päivää</div></div>
+   <div class="card"><div class="k">${n(e.world_start)}</div><div class="l">Maailmoja aloitettu</div></div>
+   <div class="card"><div class="k">${n(e.world_complete)}</div><div class="l">Maailmoja läpäisty</div></div>
+  </div>
+  <div class="card"><h2>Pelikerrat päivittäin</h2>${days.length?`<div class="bars">${days.map(x=>`<div class="bar" style="height:${Math.max(4,x.sessions/mx*100)}%"><span>${x.sessions}</span></div>`).join('')}</div><div class="days">${days.map(x=>`<div>${x.day.slice(8)}.${x.day.slice(5,7)}.</div>`).join('')}</div>`:'<p class="l">Ei vielä pelikertoja.</p>'}</div>
+  <div class="card"><h2>Maailmat</h2><table><tr><th>Maailma</th><th>Pelaajia</th><th>Aloituksia</th><th>Läpäisty</th><th>Läpäisy-%</th></tr>
+   ${[1,2,3,4,5].map(i=>{const w=(d.worlds||[]).find(x=>x.world===i)||{};return `<tr><td>${i} ${W[i]}</td><td>${n(w.players)}</td><td>${n(w.starts)}</td><td>${n(w.completed)}</td><td>${pc(w.completed,w.starts)}</td></tr>`}).join('')}</table></div>
+  <div class="card"><h2>Roivo-linkit ja jakaminen</h2><table>
+   <tr><td>IT-pikatestin klikkaukset</td><td>${n(e.cta_pikatesti)}</td></tr><tr><td>Roivon sivun klikkaukset</td><td>${n(e.cta_roivo)}</td></tr>
+   <tr><td>Tietoa Roivosta -ikkuna avattu</td><td>${n(e.roivo_info)}</td></tr><tr><td>Tuloskortti ladattu</td><td>${n(e.card_download)}</td></tr><tr><td>Jakolinkki kopioitu</td><td>${n(e.share_copy)}</td></tr></table></div>
+  <div class="card"><h2>Kieli ja vaikeustaso</h2><table>
+   <tr><td>Suomi</td><td>${n(lang.fi)}</td></tr><tr><td>Englanti</td><td>${n(lang.en)}</td></tr>
+   ${Object.keys(dn).map(k=>`<tr><td>${dn[k]}</td><td>${n(diff[k])}</td></tr>`).join('')}</table></div>`})
+ .catch(err=>{document.getElementById('out').innerHTML=`<p class="err">Tilastoja ei saatu ladattua (${err.message}). Jos seurantataulua ei ole vielä luotu, aja tools/seuranta.sql Supabasen SQL Editorissa.</p>`});
+</script></body></html>

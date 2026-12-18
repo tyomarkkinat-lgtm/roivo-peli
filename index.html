@@ -301,6 +301,7 @@ function renderHub(){
 $('.diff').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;SAVE.diff=b.dataset.d;persist();renderHub()});
 function playWorld(k,mode){
   if(!isOpen(k))return renderHub();
+  track('world_start',{world:+k[1],mode:mode||'new'});
   if(mode!=='cont'){SAVE[k]=wfresh(SAVE[k].best||0);if(k==='w1')SAVE.cash=0;
     // aloituskassa: maailmaa voi pelata myös ilman edellisen maailman rahoja
     const min=Math.round((START_CASH[k]||0)*DIFF[SAVE.diff].cash);if(SAVE.cash<min)SAVE.cash=min;persist()}
@@ -593,7 +594,7 @@ function hit(dmg,why,isVirus){
 }
 
 function roundFail(){
-  running=false;track('round_fail',{round:G.r+1});SAVE.cash=G.cash0;persist();
+  running=false;track('round_fail',{world:1,round:G.r+1});SAVE.cash=G.cash0;persist();
   showPanel(`<div class="kick">SURVIVE · ${$t('Kierros','Round')} ${G.r+1}/5</div><h2>${$t('Toimintakyky loppui','Out of operational capacity')}</h2><p>${$t('Yritys ei kestänyt kierroksen uhkia. Kassa palautuu kierroksen alun tilanteeseen ja ostetut parannukset säilyvät.','The company couldn’t withstand the threats this round. Your cash resets to the start of the round and your upgrades are kept.')}</p><p class="small">${$t('Vinkki: suojakilvet ja varmuuskopiot kannattaa kerätä ennen kuin niitä tarvitsee.','Tip: collect shields and backups before you need them.')}</p><div class="row"><button class="btn" id="again">${$t('Yritä uudelleen','Try again')}</button><button class="btn ghost" id="hb2">${$t('Päävalikkoon','Main menu')}</button></div>`);
   $('#again').onclick=()=>{hidePanel();newRound()};$('#hb2').onclick=toHub;
 }
@@ -604,7 +605,7 @@ function roundDone(){
   G.stats.hpEnd.push(Math.round(G.hp));
   const pts=Math.round(G.coins*100+G.hp*20+(G.stats.cOk*150)-G.rh*60+Math.max(0,180-G.t)*5);
   SAVE.w1.score+=Math.max(100,pts);SAVE.w1.stats=G.stats;SAVE.w1.hpCarry=Math.round(G.hp);
-  SAVE.w1.round=G.r+1;SAVE.w1.time=(SAVE.w1.time||0)+G.t;track('round_complete',{round:G.r+1,secs:Math.round(G.t)});
+  SAVE.w1.round=G.r+1;SAVE.w1.time=(SAVE.w1.time||0)+G.t;track('round_complete',{world:1,round:G.r+1,secs:Math.round(G.t)});
   if(SAVE.w1.round>=5){finishWorld();return}
   persist();shop(hpB);
 }
@@ -888,8 +889,18 @@ const svcLine=(wk,id)=>C.svc[wk]&&C.svc[wk][id]?`<span class="svc">Roivo: ${C.sv
 
 // ---------- mittaus ----------
 // Tapahtumat menevät dataLayeriin (GTM/GA4) ja Plausibleen, jos ne on lisätty sivulle omassa osoitteessa.
+// Oma anonyymi kävijäseuranta Supabaseen: vain tapahtuman nimi, maailma, kieli, vaikeustaso ja satunnainen istuntotunnus.
+// Ei evästeitä eikä henkilötietoja. Seuranta on päällä vain julkaisuosoitteessa. Tilastot: tilastot.html
+const STATS={url:'https://syudzupegwyqkngpfged.supabase.co',key:'sb_publishable_4UkK_uPEGZPmPtgqWv_z3A_xWmGY-IW',on:location.hostname==='tyomarkkinat-lgtm.github.io'};
+const SID=(()=>{const mk=()=>Math.random().toString(36).slice(2,12).padEnd(10,'0');try{let s=sessionStorage.getItem('rbs-sid');if(!s){s=mk();sessionStorage.setItem('rbs-sid',s)}return s}catch(e){return mk()}})();
+function sendStat(ev,props){
+  if(!STATS.on)return;const {world,diff,...rest}=props;
+  const body={ev,world:world>=1&&world<=5?world:null,lang:LANG==='en'?'en':'fi',diff:/^[a-z]{1,12}$/.test(diff||'')?diff:null,sid:SID,props:rest};
+  try{fetch(STATS.url+'/rest/v1/roivo_events',{method:'POST',keepalive:true,headers:{apikey:STATS.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)}).catch(()=>{})}catch(e){}
+}
 function track(ev,props={}){
   props={diff:SAVE.diff,...props};
+  sendStat(ev,props);
   try{(window.dataLayer=window.dataLayer||[]).push({event:'rbs_'+ev,...props})}catch(e){}
   try{window.plausible&&window.plausible('rbs_'+ev,{props})}catch(e){}
   try{const m=JSON.parse(localStorage.getItem(KEY+'-m')||'{}');m[ev]=(m[ev]||0)+1;localStorage.setItem(KEY+'-m',JSON.stringify(m))}catch(e){}
