@@ -132,7 +132,7 @@ function planWeek(){
   let s=w*7919+13;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
   for(let i=list.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
   const span=WEEK()*.8;G.arrivals=list.map((k,i)=>({k,t:.6+i*span/list.length}));
-  G.pendingUU=[];G.wk={ship:0,dem:list.length,uu:WK.dem.uu,uuOn:0,rev:0,av:WK.dem.av,avOn:0,sold:0,urgOk:0};G.urgEv=(WK.urgent||[]).map(t=>({t,done:false}));G.salesAcc=0;
+  G.pendingUU=[];G.wk={qt:{T:0,S:0,K:0},idle:{T:0,S:0,K:0},exT:{T:0,K:0},out:0,urgLate:0,clicked0:G.clicked.length,reported0:G.reported,ship:0,dem:list.length,uu:WK.dem.uu,uuOn:0,rev:0,av:WK.dem.av,avOn:0,sold:0,urgOk:0};G.urgEv=(WK.urgent||[]).map(t=>({t,done:false}));G.salesAcc=0;
   G.mails=WK.mail.map(([id,t])=>({id,t,done:false}));G.excelEv=WK.excel.map(([st,t])=>({st,t,done:false}));
   G.msgTimer=1.5;G.outage=0;G.outageDone=false;
   ctrls();hud();draw();
@@ -209,6 +209,11 @@ function step(dt){
     api.log('warn',$t('Kiiretilaus Teräsmyllyltä: rekkaan 20 sekunnissa. Napauta punaista laatikkoa jonossa.','Rush order from Teräsmylly: onto the truck within 20 seconds. Tap the red box in the queue.'))}
   // asiakaspalvelun viestit
   G.msgTimer-=dt;if(G.msgTimer<=0){G.msgTimer=3.4;G.msgs++}
+  // viikon analyysia varten: jonot, tyhjäkäynti, katkot
+  for(const k of ['T','S','K']){const q=G.boxes.filter(b=>b.at===k).length,n=servers(k);G.wk.qt[k]+=q*dt;
+    if(!q&&n>G.jobs[k].length&&!(k==='S'&&G.outage>0))G.wk.idle[k]+=(n-G.jobs[k].length)/Math.max(1,n)*dt;
+    if(G.excel[k])G.wk.exT[k]=(G.wk.exT[k]||0)+dt}
+  if(G.outage>0)G.wk.out+=dt;
   // asemat
   for(const k of ['T','S','K','A']){
     const jobs=G.jobs[k],n=servers(k);
@@ -234,6 +239,7 @@ function done(k,b){const nx={T:'S',S:'K',K:'R'}[k],L=G.L,s=L.st[k];
 function ship(b){const c=CU[b.k],v=c.price;G.kassa+=v;G.wk.ship++;G.wk.rev+=v;G.shipTot++;
   if(b.k==='uu'&&b.w===G.w){G.wk.uuOn++;G.uuOn++}if(b.k==='av'&&b.w===G.w)G.wk.avOn++;
   const t=G.L.truck;G.floats.push({x:t.x+t.w/2,y:t.y+20,t:'+'+v+' €',l:1,c:'#E5B65D'});
+  if(b.urgent&&G.t>b.dl)G.wk.urgLate++;
   if(b.urgent&&G.t<=b.dl){G.kassa+=URGENT_BONUS;G.urgOk++;G.wk.urgOk=(G.wk.urgOk||0)+1;G.floats.push({x:t.x+t.w/2,y:t.y+44,t:$t('Kiire ajallaan','Rush on time')+' +'+URGENT_BONUS+' €',l:1.6,c:'#8FC9AE'});SFX.win()}if(G.wk.ship%3===1)SFX.coin()}
 function endWeek(){
   G.phase='end';const w=G.w,WK=WEEKS[w];
@@ -247,24 +253,77 @@ function endWeek(){
   const extra=Math.max(0,G.workers.length-BASEW),sal=extra*SALARY;if(sal)lines.push($t(`Lisäväen palkat: ${extra} × ${eur(SALARY)}.`,`Extra staff wages: ${extra} × ${eur(SALARY)}.`));
   if(G.wk.sold)lines.unshift($t(`Myynti toi ${G.wk.sold} lisätilausta.`,`Sales brought in ${G.wk.sold} extra orders.`));
   // rekrytoinnin riski: osa uusista lähtee kilpailijalle viikon lopussa
-  const leave=G.workers.filter(x=>x.hiredW===w&&x.risky);for(const x of leave){G.workers.splice(G.workers.indexOf(x),1);lines.push($t('Uusi työntekijä lähti kilpailijalle. Rekrytointimaksu meni hukkaan.','A new hire left for a competitor. The recruitment fee was wasted.'))}
+  const leave=G.workers.filter(x=>x.hiredW===w&&x.risky);const leftN=leave.length;for(const x of leave){G.workers.splice(G.workers.indexOf(x),1);lines.push($t('Uusi työntekijä lähti kilpailijalle. Rekrytointimaksu meni hukkaan.','A new hire left for a competitor. The recruitment fee was wasted.'))}
   G.kassa-=FIXED+sak+ref+sal;G.sakot+=sak;G.refunds+=ref;G.salaries+=sal;G.msgs=0;
   G.excel={};const queueN=G.boxes.length+G.jobs.T.length+G.jobs.S.length+G.jobs.K.length+G.moving.length;
   if(G.kassa<0){G.kassa-=OVERDRAFT;G.overdraft=(G.overdraft||0)+OVERDRAFT;lines.push($t(`Kassa meni miinukselle. Pankki perii tilinylityksestä ${eur(OVERDRAFT)}.`,`Cash went negative. The bank charges ${eur(OVERDRAFT)} for the overdraft.`))}
   G.hist.push({ship:G.wk.ship,dem:G.wk.dem,queue:queueN,kassa:G.kassa});
   R.track('round_complete',{world:5,round:w+1,secs:Math.round(G.t)});
   const ok=G.wk.ship>=G.wk.dem;SFX[ok?'win':'warn']();hud();draw();
-  const sal_=sal;
+  const an=analyse(w,queueN,lostUU,ref,leftN);
   const rows=[[$t('Toimitettu','Delivered'),`${G.wk.ship} / ${G.wk.dem}`],[$t('Myynti','Sales'),eur(G.wk.rev)],[$t('Kiinteät kulut','Fixed costs'),'−'+eur(FIXED)]];
   if(sak)rows.push([$t('Sakot','Penalties'),'−'+eur(sak)]);if(sal)rows.push([$t('Lisäväen palkat','Extra staff wages'),'−'+eur(sal)]);if(G.wk.urgOk)rows.push([$t('Kiirebonukset','Rush bonuses'),'+'+eur(G.wk.urgOk*URGENT_BONUS)]);if(ref)rows.push([$t('Hyvitykset','Refunds'),'−'+eur(ref)]);
   const last=w===3;
   R.showPanel(`<div class="kick">${$t('Viikko','Week')} ${w+1}/4 · ${$t('tulos','result')}</div><h2>${G.wk.ship} ${$t('tilausta rekassa','orders on the truck')}</h2>
-   ${lines.length?`<div class="alert">${lines.join(' ')}</div>`:''}${!sak?`<p>${$t('Sopimusasiakkaiden toimitukset lähtivät ajallaan.','Contract customers’ deliveries left on time.')}</p>`:''}
-   ${queueN?`<p class="small">${$t(`Jonoon jäi ${queueN} tilausta. Ne jatkavat ensi viikolla.`,`${queueN} orders stayed in the queue. They continue next week.`)}</p>`:''}
-   <table class="tbl">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}<tr><td><b>${$t('Kassa','Cash')}</b></td><td><b style="color:${G.kassa<0?'var(--terra)':'inherit'}">${eur(G.kassa)}</b></td></tr></table>
+   ${an.good.length?`<div class="tip"><b>${$t('Meni hyvin','What went well')}</b><ul style="margin:4px 0 0 18px">${an.good.map(g=>`<li>${g}</li>`).join('')}</ul></div>`:''}
+   ${an.fix.length?`<div class="alert"><b>${$t('Paranna','Improve')}</b><ul style="margin:4px 0 0 18px">${an.fix.map(g=>`<li>${g}</li>`).join('')}</ul></div>`:`<p>${$t('Ei korjattavaa. Hyvä viikko.','Nothing to fix. A good week.')}</p>`}
+   ${an.next?`<p class="small"><b>${$t('Ensi viikolla','Next week')}:</b> ${an.next}</p>`:''}
+   <div class="cashline">${$t('Kassa','Cash')} <b style="color:${G.kassa<0?'var(--terra)':'inherit'}">${eur(G.kassa)}</b></div>
    ${G.kassa<0?`<p class="small">${$t('Kassa on miinuksella. Jos se on miinuksella vielä kuun lopussa, tavoite jää saavuttamatta.','Cash is negative. If it is still negative at the end of the month, the goal is missed.')}</p>`:''}
+   <details class="more"><summary>${$t('Viikon rahat','The week’s money')}</summary><table class="tbl">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>${lines.length?`<p class="small">${lines.join(' ')}</p>`:''}${queueN?`<p class="small">${$t(`Jonoon jäi ${queueN} tilausta. Ne jatkavat ensi viikolla.`,`${queueN} orders stayed in the queue. They continue next week.`)}</p>`:''}</details>
    <div class="row"><button class="btn" id="nx">${last?$t('Kuukauden tulos','Month result'):$t('Investoinnit','Investments')}</button></div>`,true);
   $('#nx').onclick=last?finish:shop;
+}
+// ---------- viikon analyysi ----------
+const nTil=n=>$t(n===1?'1 tilaus':`${n} tilausta`,n===1?'1 order':`${n} orders`);
+function analyse(w,queueN,lostUU,ref,leftN){
+  const WK=WEEKS[w],Wl=WEEK(),good=[],fix=[],x=G.wk;
+  const missed=Math.max(0,x.dem-x.ship),urgLate=x.urgLate+G.boxes.concat(G.moving.map(m=>m.box),G.jobs.T.map(j=>j.box),G.jobs.S.map(j=>j.box),G.jobs.K.map(j=>j.box)).filter(b=>b&&b.urgent&&b.w===w&&b.dl<=G.t).length;
+  const idle=k=>x.idle[k]/Wl,perSeller=Math.floor(Wl*.85/(lv('crm')?DUR.Mcrm:DUR.M));
+  const bk=['T','S','K'].reduce((a,k)=>x.qt[k]>x.qt[a]?k:a,'T'),avgQ=x.qt[bk]/Wl;
+  // paranna: [arvio euroina, teksti]
+  if(missed>0||avgQ>=3){
+    if(bk==='S'&&x.out>0)fix.push([missed*125+x.out*20,$t(`Koneet seisoivat järjestelmäkatkon takia ${Math.round(x.out)} s`,`The machines stood still for ${Math.round(x.out)} s during the system outage`)+(missed?$t(`, ja ${nTil(missed)} jäi jonoon.`,`, and ${nTil(missed)} stayed in the queue.`):'.')+' '+(lv('bak')?'':$t('Testattu varmuuskopio olisi lyhentänyt katkon noin neljään sekuntiin.','A tested backup would have cut the outage to about four seconds.'))+(G.clicked.includes('uutinen')||(G.clicked.includes('salasana')&&!lv('mfa'))?' '+$t('Klikatut huijauslinkit pidensivät katkoa.','The scam links you clicked made the outage longer.'):'')+(G.acked.includes('huolto')?'':' '+$t('Huoltokatkon kuittaus olisi pitänyt koneet käynnissä hitaammin.','Acknowledging the maintenance notice would have kept the machines running more slowly.'))]);
+    else if(bk==='S')fix.push([missed*125,$t(`Koneet olivat pullonkaula: jonossa oli keskimäärin ${Math.round(avgQ)} laatikkoa. Lisälisenssi tuo kolmannen koneen.`,`The machines were the bottleneck: about ${Math.round(avgQ)} boxes queued on average. An extra licence adds a third machine.`)]);
+    else{const donors=['T','K'].filter(k=>k!==bk&&G.workers.some(v=>v.st===k)&&idle(k)>.3).sort((a,b)=>idle(b)-idle(a));const nM=G.workers.filter(v=>v.st==='M').length;
+      let how=donors.length?$t(`${STN[donors[0]]} oli tyhjänä ${pc(idle(donors[0])*100)} ajasta. Siirrä sieltä yksi ihminen asemalle ${STN[bk]}.`,`${STN[donors[0]]} was idle ${pc(idle(donors[0])*100)} of the time. Move one person from there to ${STN[bk]}.`)
+        :nM?$t(`Myyjät toivat lisää tilauksia kuin tuotanto ehti tehdä. Siirrä myyjä asemalle ${STN[bk]}.`,`Sales brought in more orders than production could handle. Move a salesperson to ${STN[bk]}.`)
+        :bk==='T'&&!lv('auto')?$t('Rekrytoi tai osta automaattitarkistus.','Recruit or buy automatic checking.'):$t('Rekrytoi lisää väkeä.','Recruit more staff.');
+      const parts=[];if(avgQ>=2)parts.push($t(`jonossa oli keskimäärin ${Math.round(avgQ)} laatikkoa`,`about ${Math.round(avgQ)} boxes queued on average`));if(missed)parts.push($t(`${nTil(missed)} jäi jonoon`,`${nTil(missed)} left in the queue`));
+      fix.push([missed*125+avgQ*20,$t(`Pullonkaula oli ${STN[bk]}`,`The bottleneck was ${STN[bk]}`)+(parts.length?': '+parts.join($t(', ja ',', and ')):'')+'. '+how])}}
+  if(w<3&&!missed&&idle('T')>.25&&idle('K')>.25&&G.workers.filter(v=>v.st==='M').length<2)fix.push([perSeller*120*.6,$t(`Tuotanto oli tyhjänä yli ${pc(Math.min(idle('T'),idle('K'))*100)} ajasta. Yksi myyjä tuo noin ${perSeller} tilausta viikossa, eli noin ${eur(perSeller*120)}. Siirrä väkeä myyntiin.`,`Production was idle over ${pc(Math.min(idle('T'),idle('K'))*100)} of the time. One salesperson brings about ${perSeller} orders a week, about ${eur(perSeller*120)}. Move people into sales.`)]);
+  const ex=Object.entries(x.exT).filter(([k,v])=>v>6).sort((a,b)=>b[1]-a[1])[0];
+  if(ex)fix.push([ex[1]*15,$t(`Excel-katko hidasti asemaa ${STN[ex[0]]} ${Math.round(ex[1])} sekuntia. Napauta Excel-merkkiä heti, niin asema palaa täyteen vauhtiin.`,`The Excel stoppage slowed ${STN[ex[0]]} for ${Math.round(ex[1])} seconds. Tap the Excel badge straight away to get the station back to full speed.`)]);
+  if(w===0&&!G.acked.includes('huolto'))fix.push([900,$t('Huoltokatkoviesti jäi kuittaamatta. Ilman sovittua varamenettelyä koneet pysähtyvät viikon 3 katkossa kokonaan.','The maintenance notice was not acknowledged. Without an agreed fallback, the machines stop completely during the week 3 outage.')]);
+  if(lostUU)fix.push([lostUU*110+CU.uu.sakko,$t(`Laakeritalon tilaus jäi vahvistamatta, ja ${lostUU} tilausta menetettiin. Aito viesti tuli tutusta osoitteesta, ja sopimus oli olemassa.`,`Laakeritalo’s order was not confirmed and ${lostUU} orders were lost. The genuine message came from a known address, and the contract existed.`)]);
+  const SCAM={uutinen:$t('Uutislinkki oli huijaus: osoite päättyi .info, etkä ollut tilannut uutiskirjettä. Hyökkääjä pääsi koneelle ja pidentää viikon 3 häiriötä.','The news link was a scam: the address ended in .info and you had not subscribed. The attacker got onto the PC and will make the week 3 outage longer.'),
+    salasana:lv('mfa')?$t('Annoit tunnukset kalastelijalle. Monivaiheinen tunnistautuminen esti niiden käytön.','You gave your credentials to a phisher. Multi-factor authentication stopped them being used.'):$t('Annoit tunnukset kalastelijalle: kiire ja tunnusten kysyminen ovat tyypillisiä merkkejä. Monivaiheinen tunnistautuminen estäisi niiden käytön.','You gave your credentials to a phisher: urgency and a request for credentials are typical signs. Multi-factor authentication would stop them being used.'),
+    lasku:$t('Tilinumeron vaihtuminen sähköpostilla on tyypillinen huijaus. Lähettäjän osoite oli väärä. 1 200 € meni huijarille.','A bank account change by email is a classic scam. The sender’s address was wrong. €1,200 went to the scammer.'),
+    ceo:$t('Kiireellinen maksupyyntö, joka ohittaa normaalin hyväksynnän ja kieltää soittamasta, on huijaus. 800 € meni huijarille.','An urgent payment request that skips normal approval and forbids calling is a scam. €800 went to the scammer.')};
+  for(const id of G.clicked.slice(x.clicked0))fix.push([{lasku:1200,ceo:800,uutinen:700,salasana:lv('mfa')?0:700}[id],SCAM[id]]);
+  if(urgLate)fix.push([urgLate*URGENT_BONUS,$t(`Kiiretilaus myöhästyi ${urgLate===1?'kerran':urgLate+' kertaa'}. Napauta punainen laatikko jonon kärkeen heti, kun se ilmestyy (+${eur(URGENT_BONUS)}).`,`A rush order was late ${urgLate} time${urgLate>1?'s':''}. Tap the red box to the front of the queue as soon as it appears (+${eur(URGENT_BONUS)}).`)]);
+  if(ref)fix.push([ref,$t(`Asiakaspalvelussa ei ollut tarpeeksi väkeä, ja viestejä jäi vastaamatta (${eur(ref)}). Yksi ihminen riittää.`,`Customer service was short-staffed and messages went unanswered (${eur(ref)}). One person is enough.`)]);
+  if(leftN)fix.push([HIRE*leftN,$t('Uusi työntekijä lähti viikon jälkeen. Rekrytointi kannattaa, kun lisäväelle on töitä useammaksi viikoksi.','A new hire left after a week. Recruiting pays off when there is work for the extra staff for several weeks.')]);
+  // meni hyvin
+  if(!missed)good.push($t(`Kaikki ${x.dem} tilausta lähtivät rekkaan.`,`All ${x.dem} orders went onto the truck.`));
+  if(WK.dem.uu&&x.uuOn>=WK.dem.uu)good.push($t('Laakeritalon toimitus lähti ajallaan.','Laakeritalo’s delivery left on time.'));
+  if(x.sold)good.push($t(`Myynti toi ${x.sold} tilausta, noin ${eur(x.sold*CU.va.price)}.`,`Sales brought in ${x.sold} orders, about ${eur(x.sold*CU.va.price)}.`));
+  if(G.reported>x.reported0)good.push($t(G.reported-x.reported0===1?'Tunnistit yhden huijauksen.':`Tunnistit ${G.reported-x.reported0} huijausta.`,`You spotted ${G.reported-x.reported0} scam${G.reported-x.reported0>1?'s':''}.`));
+  if(x.urgOk)good.push($t(`Kiiretilaukset ehtivät ajallaan (+${eur(x.urgOk*URGENT_BONUS)}).`,`Rush orders made it on time (+${eur(x.urgOk*URGENT_BONUS)}).`));
+  if(w===0&&G.acked.includes('huolto'))good.push($t('Kuittasit huoltokatkon, joten varamenettely on sovittu.','You acknowledged the maintenance break, so a fallback is agreed.'));
+  if(w===2&&x.out&&x.out<6)good.push($t('Testattu palautus piti katkon lyhyenä.','A tested restore kept the outage short.'));
+  fix.sort((a,b)=>b[0]-a[0]);
+  // ensi viikko
+  let next='';
+  if(w<3){const N=WEEKS[w+1],base=N.dem.av+N.dem.va+N.dem.uu+(N.urgent||[]).length,need=base+queueN+capM();
+    const caps={T:capWeek('T'),S:capWeek('S'),K:capWeek('K')},low=['T','S','K'].reduce((a,k)=>caps[k]<caps[a]?k:a,'T');
+    next=$t(`Ensi viikolla tulee noin ${need} tilausta (myynti ja jono mukana). Hitain asema ${STN[low]} ehtii nykyisellä väellä ${caps[low]}.`,`Next week brings about ${need} orders (sales and queue included). The slowest station, ${STN[low]}, can do ${caps[low]} with the current staff.`)+' '+
+      (caps[low]<need?$t(`Se ei riitä: siirrä väkeä asemalle ${STN[low]}${capM()?' myynnistä':''} tai rekrytoi.`,`That is not enough: move people to ${STN[low]}${capM()?' from sales':''} or recruit.`)
+        :caps[low]>need+10&&w+1<3?$t('Kapasiteettia jää yli. Lisämyynti kannattaa.','There is spare capacity. Extra sales pay off.'):$t('Se riittää.','That is enough.'));
+    if(w+1===1)next+=' '+$t('Laakeritalon tilaus pitää vahvistaa Saapuneista.','Laakeritalo’s order must be confirmed in your inbox.');
+    if(w+1===2&&!lv('bak'))next+=' '+$t('Viikolla 3 tulee järjestelmäpäivitys. Testattu varmuuskopio lyhentää mahdollista katkoa.','Week 3 brings a system update. A tested backup shortens any outage.');
+    if(w+1===3)next+=' '+$t('Viimeinen viikko on ruuhkaviikko.','The last week is the rush week.')}
+  return {good:good.slice(0,3),fix:fix.slice(0,3).map(f=>f[1]),next};
 }
 function shop(){
   const w=G.w;
@@ -518,5 +577,5 @@ function draw(){
 function wrap(c,txt,x,y,maxW,lh){let line='';for(const w of txt.split(' ')){const t=line?line+' '+w:w;if(c.measureText(t).width>maxW&&line){c.fillText(line,x,y);y+=lh;line=w}else line=t}c.fillText(line,x,y)}
 
 R.worlds.w5={start,stop,_g:()=>G}; // _g: testauskäyttöön
-if(/[?&]testi/.test(location.search))window.__deliver={G:()=>G,moveWorker,handle,openInbox,step,hire};
+if(/[?&]testi/.test(location.search))window.__deliver={G:()=>G,moveWorker,handle,openInbox,step,hire,analyse};
 }
