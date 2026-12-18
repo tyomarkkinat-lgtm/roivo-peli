@@ -188,12 +188,12 @@ window.RBS_CONTENT_EN={
       desktop:'Click stations and panels. Move work hours with − and +. Run the week when your decisions are ready.',
       mobile:'Tap stations and panels. Move work hours with − and +. Run the week when your decisions are ready.',
       legend:[
-        ['flow','Stations','Checking, machines, and quality and packing. Weekly deliveries equal the slowest station. Tap a station to assess it.'],
+        ['flow','Stations','Checking, machines, and quality and packing. Weekly deliveries equal the slowest station. Between the stations you see how many orders get through, and the bar shows each station’s capacity against the orders. Tap a station to assess it.'],
         ['skill','Work hours','Checking, packing and customer service share 60 hours a week. Hours taken from customer service leave messages waiting.'],
         ['bolt','Development hours','8 hours a week for rollouts and practice. The benefit often arrives the following week.'],
         ['contract','Contract cabinet','Licences, vendors and customer contracts. It holds information you will not find anywhere else.'],
         ['e_phish','Messages','Messages arrive while you plan. Some are genuine and needed, some are scams. Clicking a scam does not show right away.'],
-        ['outage','Incident','The week 3 update fails. A fallback, a tested backup and earlier choices decide what it costs.'],
+        ['outage','Incident','The week 3 update fails and the machines slow down. A fallback, a tested backup and earlier choices decide what it costs.'],
         ['price','Contract penalty','A late weekly delivery to a contract customer costs a penalty.']
       ],
       extra:'The game is deterministic: the same decision always gives the same result. When you replay, you see last run’s deliveries.'}

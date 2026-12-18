@@ -53,13 +53,14 @@ function caps(g,dec){
   const minT=autoOn<=w?P.minTauto:P.minT;
   const Teff=dec.T-(autoNow?P.perehdytys:0);
   const T=Math.floor(Teff*60/minT),K=Math.floor(dec.K*60/P.minK);
-  const S=(g.lisa||mon.includes('lisa')||g.kilpOn<=w)?P.Sup:P.S;
+  const S0=(g.lisa||mon.includes('lisa')||g.kilpOn<=w)?P.Sup:P.S;
+  // viikon 3 häiriö hidastaa koneita: ne saavat työohjeet toiminnanohjausjärjestelmästä
   let m=1,lvl=0;
   if(w===2){const f=footholds(g,dec);lvl=Math.min(2,f);const h=P.hairio[lvl];
     m=h[0]+(g.vara?h[1]:0)+(g.bak?h[2]:0);m=Math.min(1,m)}
-  const base=Math.min(T,S,K),cap=Math.floor(base*m);
-  const slow=base===T?'T':base===S?'S':'K';
-  return {T,S,K,cap,slow,mult:m,lvl,minT};
+  const S=Math.floor(S0*m),cap=Math.min(T,S,K);
+  const slow=cap===S&&S<S0?'S':cap===T?'T':cap===S?'S':'K';
+  return {T,S,S0,K,cap,slow,mult:m,lvl,minT};
 }
 function footholds(g,dec){
   const mfa=g.mfa; // suojauksen pitää olla valmis ennen viikkoa 3

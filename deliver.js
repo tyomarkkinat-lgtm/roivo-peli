@@ -88,6 +88,13 @@ function css(){if($('#d5css'))return;const s=document.createElement('style');s.i
 .nd.go{animation:d5go .5s ease both}
 @keyframes d5go{50%{box-shadow:0 0 0 2px var(--green),0 0 26px rgba(143,201,174,.55)}}
 .arrow{display:none}
+.nd .bar{grid-column:1/-1;display:block;height:7px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:5px}
+.nd .bar i{display:block;height:100%;border-radius:5px;background:var(--green);transition:width .35s ease}
+.nd.slow .bar i{background:var(--terra)}.nd.unk .bar i{width:0!important}
+.nd[data-st="D"] .bar i{background:var(--gold)}
+.lk{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--mute);line-height:1}
+.lk span{border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:rgba(11,6,40,.9)}
+.lk.cut span{color:var(--terra);border-color:var(--terra)}
 .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .sd{border:1px solid var(--line);border-radius:14px;background:rgba(11,6,40,.82);padding:10px 12px;text-align:left;color:var(--ink);font-size:13.5px;display:flex;flex-direction:column;gap:3px;min-height:74px}
 button.sd{cursor:pointer}button.sd:hover{border-color:var(--peach)}
@@ -134,14 +141,14 @@ button.sd{cursor:pointer}button.sd:hover{border-color:var(--peach)}
 .pulse{animation:p5 1.1s ease-in-out infinite}
 @keyframes p5{50%{box-shadow:0 0 0 3px var(--gold),0 0 22px rgba(229,182,93,.6)}}
 .d5 .guide{border:1px solid var(--gold);background:rgba(229,182,93,.12);border-radius:12px;padding:8px 12px;font-size:15px;color:var(--ink)}
-@media(min-width:780px){.chain{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}.nd{grid-template-columns:1fr;align-content:start;min-height:150px}.nd .cap{text-align:left;font-size:30px}
- .nd:not(:last-child)::after{content:"›";position:absolute;right:-13px;top:50%;transform:translateY(-50%);color:var(--peach);font-size:22px}
+@media(min-width:780px){.chain{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:8px}.lk{flex-direction:column}.lk span{padding:3px 6px;white-space:nowrap}.nd{grid-template-columns:1fr;align-content:start;min-height:150px}.nd .cap{text-align:left;font-size:30px}
+ .lk span::after{content:" →"}
  .side{grid-template-columns:repeat(4,minmax(0,1fr))}.sd.full{grid-column:1/-1}}
 @media(max-width:779px){.nd{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"h p c" "s p c";padding:7px 10px;gap:0 8px;row-gap:1px}
- .nd h4{grid-area:h}.nd .cap{grid-area:c;font-size:24px;min-width:42px}.nd .sub{grid-area:s;grid-column:auto;font-size:12px;line-height:1.3}.nd .stp{grid-area:p;grid-column:auto;margin:0;gap:4px}
+ .nd{grid-template-areas:"h p c" "s p c" "b b b"}.nd .bar{grid-area:b;grid-column:auto}.nd h4{grid-area:h}.nd .cap{grid-area:c;font-size:24px;min-width:42px}.nd .sub{grid-area:s;grid-column:auto;font-size:12px;line-height:1.3}.nd .stp{grid-area:p;grid-column:auto;margin:0;gap:4px}
  .stp button{min-width:36px;min-height:36px}.stp b{min-width:34px;font-size:14px}.chain{gap:6px}.sd{min-height:0;padding:8px 10px}
  #w-deliver .toast5{bottom:calc(70px + env(safe-area-inset-bottom))}}
-@media(max-width:779px){.nd:not(:last-child)::after{content:"";position:absolute;left:50%;bottom:-8px;width:1px;height:8px;background:var(--peach)}}
+@media(max-width:779px){.lk span::before{content:"↓ "}.lk{margin:-2px 0}}
 @media (prefers-reduced-motion:reduce){.nd.go{animation:none}}
 `;document.head.appendChild(s)}
 
@@ -245,7 +252,7 @@ function weekStart(resumed){
 function hairioPanel(head,back){
   const g=G.g,f=M.footholds(g,{}),lvl=Math.min(2,f),h=P.hairio[lvl],mult=Math.min(1,h[0]+(g.vara?h[1]:0)+(g.bak?h[2]:0));
   const L=[];
-  L.push($t('Toiminnanohjausjärjestelmän päivitys epäonnistui. Järjestelmä palautetaan varmuuskopiosta.','The ERP update failed. The system is being restored from backup.'));
+  L.push($t('Toiminnanohjausjärjestelmän päivitys epäonnistui. Järjestelmä palautetaan varmuuskopiosta. Koneet saavat työohjeensa järjestelmästä, joten ne hidastuvat.','The ERP update failed. The system is being restored from backup. The machines get their work instructions from the system, so they slow down.'));
   const cl=g.clicked;
   if(cl.includes('uutinen'))L.push($t('Työnjohtajan koneella on haittaohjelma. Se tuli viikolla 1 avatusta uutislinkistä ja odotti hiljaa 12 päivää.','The supervisor’s PC has malware. It came from the news link opened in week 1 and waited quietly for 12 days.'));
   if(cl.includes('salasana'))L.push(g.mfa?$t('Hyökkääjä yritti kirjautua viikolla 2 kalastelluilla tunnuksilla. Monivaiheinen tunnistautuminen esti sen.','An attacker tried to sign in with the credentials phished in week 2. Multi-factor authentication stopped it.'):$t('Hyökkääjä kirjautui viikolla 2 kalastelluilla tunnuksilla.','An attacker signed in with the credentials phished in week 2.'));
@@ -255,7 +262,7 @@ function hairioPanel(head,back){
   rows.push([$t('Harjoiteltu varamenettely','Practised fallback'),g.vara?'+'+pc(h[1]*100):$t('ei','no')]);
   rows.push([$t('Testattu varmuuskopio','Tested backup'),g.bak?'+'+pc(h[2]*100):$t('ei','no')]);
   R.showPanel(`${head}<div class="alert">${L.join(' ')}</div>
-   <table class="tbl">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}<tr><td><b>${$t('Kapasiteetti tällä viikolla','Capacity this week')}</b></td><td><b>${pc(mult*100)}</b></td></tr></table>
+   <table class="tbl">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}<tr><td><b>${$t('Koneiden teho tällä viikolla','Machine capacity this week')}</b></td><td><b>${pc(mult*100)}</b></td></tr></table>
    <p>${$t('Kenen tilaukset hoidetaan ensin? Myöhästyminen maksaa Teräsmyllylle 500 € ja Laakeritalolle 1 200 €. Vakioasiakkailla ei ole sakkoa.','Whose orders go first? Being late costs €500 for Teräsmylly and €1,200 for Laakeritalo. Regular customers have no penalty.')}</p>
    ${R.note('w5')}<div class="row"><button class="btn" id="go">${$t('Aloita viikko','Start the week')}</button></div>`);
   api.log('warn',lvl?$t('Häiriö: järjestelmä ei vastaa. Tulostin toimii yhä.','Incident: the system is not responding. The printer still works.'):$t('Huoltokatko alkoi.','Maintenance break started.'));
@@ -269,23 +276,32 @@ function render(){
   const cap=(k,v)=>seen[k]?num(v):'?';
   const prev=W5().prev&&W5().prev[w]!=null?`<span class="ghost">${$t('Edellinen kierros','Last run')}: ${num(W5().prev[w])}</span>`:'';
   const slow=all&&f.queue>0?f.slow:null;
-  const nd=(k,title,capTxt,sub,stp)=>`<div role="button" tabindex="0" class="nd${slow===k?' slow':''}${k!=='D'&&k!=='R'&&!seen[k]?' unk':''}${k==='R'?' truck':''}" data-st="${k}">${slow===k?`<span class="tag">${$t('Hitain vaihe','Slowest step')}</span>`:''}<h4>${title}</h4><span class="cap">${capTxt}</span><span class="sub">${sub}</span>${stp||''}</div>`;
+  const demTot=M.ORDER0.reduce((a,k)=>a+dem[k]+g.jono[k],0)||1;
+  const barW=v=>v==null?0:Math.max(3,Math.min(100,Math.round(v/demTot*100)));
+  const nd=(k,title,capTxt,sub,stp,bv)=>`<div role="button" tabindex="0" class="nd${slow===k?' slow':''}${k!=='D'&&k!=='R'&&!seen[k]?' unk':''}${k==='R'?' truck':''}" data-st="${k}">${slow===k?`<span class="tag">${$t('Hitain vaihe','Slowest step')}</span>`:''}<h4>${title}</h4><span class="cap">${capTxt}</span><span class="sub">${sub}</span>${stp||''}<span class="bar" aria-hidden="true"><i style="width:${barW(bv)}%"></i></span></div>`;
+  // läpimeno: montako tilausta pääsee seuraavalle asemalle
+  const pT=Math.min(demTot,f.T),pS=Math.min(pT,f.S),pK=Math.min(pS,f.K);
+  const lk=(v,known,cut)=>`<div class="lk${cut?' cut':''}" aria-hidden="true"><span>${known?num(v):'?'} ${$t('tilausta','orders')}</span></div>`;
   const fr=free(),stp=(k)=>`<span class="stp" data-h="${k}"><button data-d="-2" aria-label="−2 h" ${d[k]-2<P.minH?'disabled':''}>−</button><b>${d[k]} h</b><button data-d="2" aria-label="+2 h" ${fr<2||(k==='A'&&d.A>=P.hours.A)?'disabled':''}>+</button></span>`;
   const autoOn=g.autoOn<=w||(d.money.includes('interim')&&g.stuck);
-  const tSub=seen.T?`${d.T} h${d.dev.includes('auto')?` − ${P.perehdytys} h ${$t('perehdytys','training')}`:''} × 60 / ${f.minT} min`+(autoOn?` · ${$t('automaatti','automatic')}`:''):$t('Napauta: kartoita','Tap to assess');
-  const sSub=seen.S?(f.S>P.S?$t('Lisäkapasiteetti käytössä','Extra capacity in use'):$t('Lisenssi 150 tilausta/vk','Licence 150 orders/wk'))+(w===2&&f.mult<1?` · ${$t('häiriö','incident')} ${pc(f.mult*100)}`:''):$t('Napauta: kartoita','Tap to assess');
-  const kSub=seen.K?`${d.K} h × 60 / ${P.minK} min`:$t('Napauta: kartoita','Tap to assess');
+  const tSub=seen.T?`${d.T} h · ${f.minT} min/${$t('tilaus','order')}${d.dev.includes('auto')?` · ${$t('perehdytys','training')} −${P.perehdytys} h`:''}`+(autoOn?` · ${$t('automaatti','automatic')}`:''):$t('Napauta: kartoita','Tap to assess');
+  const sSub=seen.S?(w===2&&f.mult<1?$t(`Häiriö: ${pc(f.mult*100)} tehosta (${num(f.S0)} → ${num(f.S)})`,`Incident: ${pc(f.mult*100)} capacity (${num(f.S0)} → ${num(f.S)})`):f.S0>P.S?$t(`Lisäkapasiteetti: ${num(f.S0)} tilausta/vk`,`Extra capacity: ${num(f.S0)} orders/wk`):$t(`Lisenssi: ${P.S} tilausta/vk`,`Licence: ${P.S} orders/wk`)):$t('Napauta: kartoita','Tap to assess');
+  const kSub=seen.K?`${d.K} h · ${P.minK} min/${$t('tilaus','order')}`:$t('Napauta: kartoita','Tap to assess');
   const ordTot=dem.av+dem.va+dem.uu;
   const html=`<div class="wrap">
   <div class="wk"><h3>${$t('Viikko','Week')} ${w+1} · ${WEEKS[w].name}</h3><span class="svc">Roivo: ${WEEKS[w].svc}</span></div>
   ${g.known&&w<2?`<div class="alert">${$t('Huoltokatko viikolla 3: järjestelmä poissa kaksi päivää.','Maintenance break in week 3: system down for two days.')}${g.vara?' '+$t('Varamenettely harjoiteltu.','Fallback practised.'):''}</div>`:''}
   ${fr?`<div class="alert">${$t(`Vapaita työtunteja ${fr} h. Lisää ne jollekin asemalle painikkeella +.`,`${fr} h of free work hours. Add them to a station with +.`)}</div>`:''}
   <div class="chain">
-   ${nd('D',$t('Tilaukset','Orders'),num(ordTot+jq),`${$t('Uudet','New')} ${ordTot}${jq?` + ${$t('jono','queue')} ${jq}`:''}${uuWait&&dem.uu?` · ${$t('Laakeritalo odottaa vahvistusta','Laakeritalo awaits confirmation')}`:''}`)}
-   ${nd('T',ST.T,cap('T',f.T),tSub,seen.T?stp('T'):'')}
-   ${nd('S',ST.S,cap('S',Math.floor(f.S*(w===2?f.mult:1))),sSub)}
-   ${nd('K',ST.K,cap('K',f.K),kSub,seen.K?stp('K'):'')}
-   ${nd('R',$t('Rekka','Truck'),all?num(f.deliver):'?',all?(f.queue?`${num(f.queue)} ${$t('jää jonoon','left in queue')}`:$t('Kaikki lähtevät','Everything ships'))+' '+prev:$t('Kartoita asemat, niin näet ennusteen.','Assess the stations to see the forecast.'))}
+   ${nd('D',$t('Tilaukset','Orders'),num(ordTot+jq),`${$t('Uudet','New')} ${ordTot}${jq?` + ${$t('jono','queue')} ${jq}`:''}${uuWait&&dem.uu?` · ${$t('Laakeritalo odottaa vahvistusta','Laakeritalo awaits confirmation')}`:''}`,'',demTot)}
+   ${lk(demTot,true,false)}
+   ${nd('T',ST.T,cap('T',f.T),tSub,seen.T?stp('T'):'',seen.T?f.T:null)}
+   ${lk(pT,seen.T,seen.T&&pT<demTot)}
+   ${nd('S',ST.S,cap('S',f.S),sSub,'',seen.S?f.S:null)}
+   ${lk(pS,seen.T&&seen.S,seen.T&&seen.S&&pS<pT)}
+   ${nd('K',ST.K,cap('K',f.K),kSub,seen.K?stp('K'):'',seen.K?f.K:null)}
+   ${lk(pK,all,all&&pK<pS)}
+   ${nd('R',$t('Rekka','Truck'),all?num(f.deliver):'?',all?(f.queue?`${num(f.queue)} ${$t('jää jonoon','left in queue')}`:$t('Kaikki lähtevät','Everything ships'))+' '+prev:$t('Kartoita asemat, niin näet ennusteen.','Assess the stations to see the forecast.'),'',all?f.deliver:null)}
   </div>
   <div class="side">
    <div class="sd"><h4>${$t('Asiakaspalvelu','Customer service')}</h4><span class="m">${d.A<P.hours.A?$t(`${(P.hours.A-d.A)*P.msgPerH} viestiä jää odottamaan`,`${(P.hours.A-d.A)*P.msgPerH} messages left waiting`):$t('Viestit hoituvat','Messages handled')}${g.pino?` · ${$t('pino','backlog')} ${g.pino}`:''}</span>${stp('A')}</div>

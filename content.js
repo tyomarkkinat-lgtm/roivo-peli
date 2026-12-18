@@ -205,12 +205,12 @@ window.RBS_CONTENT={
       desktop:'Napauta asemia ja paneeleita hiirellä. Siirrä työtunteja painikkeilla − ja +. Aja viikko, kun päätökset ovat valmiit.',
       mobile:'Napauta asemia ja paneeleita. Siirrä työtunteja painikkeilla − ja +. Aja viikko, kun päätökset ovat valmiit.',
       legend:[
-        ['flow','Asemat','Tarkistus, koneet sekä laatu ja lavaus. Viikon toimitukset ovat hitaimman aseman verran. Napauttamalla kartoitat aseman.'],
+        ['flow','Asemat','Tarkistus, koneet sekä laatu ja lavaus. Viikon toimitukset ovat hitaimman aseman verran. Asemien välissä näkyy, montako tilausta pääsee eteenpäin, ja palkki näyttää aseman kapasiteetin suhteessa tilauksiin. Napauttamalla kartoitat aseman.'],
         ['skill','Työtunnit','Tarkistuksella, lavauksella ja asiakaspalvelulla on yhteensä 60 tuntia viikossa. Asiakaspalvelusta otetut tunnit jättävät viestejä odottamaan.'],
         ['bolt','Kehitystunnit','8 tuntia viikossa käyttöönottoihin ja harjoitteluun. Hyöty tulee usein vasta seuraavalla viikolla.'],
         ['contract','Sopimuskaappi','Lisenssit, toimittajat ja asiakassopimukset. Täältä löytyy tietoa, jota muualla ei kerrota.'],
         ['e_phish','Viestit','Viestejä tulee suunnittelun aikana. Osa on aitoja ja tarpeellisia, osa huijauksia. Huijauksen klikkaaminen ei näy heti.'],
-        ['outage','Häiriö','Viikon 3 päivitys epäonnistuu. Varamenettely, testattu varmuuskopio ja aiemmat valinnat ratkaisevat, paljonko häiriö maksaa.'],
+        ['outage','Häiriö','Viikon 3 päivitys epäonnistuu, ja koneet hidastuvat. Varamenettely, testattu varmuuskopio ja aiemmat valinnat ratkaisevat, paljonko häiriö maksaa.'],
         ['price','Sopimussakko','Sopimusasiakkaan myöhästynyt viikkotoimitus maksaa sakon.']
       ],
       extra:'Peli on deterministinen: sama päätös tuottaa aina saman tuloksen. Uusintapelissä näet edellisen kierroksen toimitukset.'}
