@@ -25,8 +25,8 @@ returns jsonb language sql security definer set search_path = public stable as $
     'updated', now(),
     'sessions', (select count(distinct sid) from roivo_events where ev='open'),
     'sessions_7d', (select count(distinct sid) from roivo_events where ev='open' and created_at > now()-interval '7 days'),
-    'by_day', coalesce((select jsonb_agg(jsonb_build_object('day',day,'sessions',n) order by day) from
-        (select to_char(created_at at time zone 'Europe/Helsinki','YYYY-MM-DD') day,count(distinct sid) n from roivo_events where ev='open' group by 1) x),'[]'::jsonb),
+    'by_day', coalesce((select jsonb_agg(jsonb_build_object('day',d,'sessions',n) order by d) from
+        (select to_char(created_at at time zone 'Europe/Helsinki','YYYY-MM-DD') as d,count(distinct sid) n from roivo_events where ev='open' group by 1) x),'[]'::jsonb),
     'events', coalesce((select jsonb_object_agg(ev,n) from (select ev,count(*) n from roivo_events group by ev) x),'{}'::jsonb),
     'worlds', coalesce((select jsonb_agg(jsonb_build_object('world',world,'starts',s,'players',p,'rounds',r,'fails',f,'completed',c,'goal',g) order by world) from
         (select world,

@@ -173,7 +173,7 @@ details.more{margin-top:14px}details.more summary{cursor:pointer;color:var(--pea
     <div class="worlds" id="worlds"></div>
     <div class="foot">
       <span>Yhteinen kassa <b id="hubcash">0 €</b></span>
-      <span>Edistyminen tallentuu tähän selaimeen</span>
+      <span>Edistyminen tallentuu tähän selaimeen. Peli kerää anonyymejä käyttötilastoja ilman evästeitä ja henkilötietoja.</span>
       <button class="chip" id="reset">Aloita alusta</button>
     </div>
   </div>
@@ -844,7 +844,7 @@ $('#aboutBtn').onclick=aboutPanel;
 // staattiset tekstit ja kielivalinta
 if(LANG==='en'){
   const set=(sel,txt)=>{const e=document.querySelector(sel);if(e)e.textContent=txt};
-  set('#hub .foot span:nth-child(2)','Progress is saved in this browser');
+  set('#hub .foot span:nth-child(2)','Progress is saved in this browser. The game collects anonymous usage statistics without cookies or personal data.');
   set('#reset','Start over');
   $('#hub .foot span:first-child').firstChild.textContent='Shared cash ';
   [['#play .stat:nth-of-type(1) small','Growth'],['#play .stat:nth-of-type(2) small','Cash'],['#play .stat:nth-of-type(3) small','Capacity'],['#play .stat:nth-of-type(4) small','Shields']].forEach(([a,b])=>set(a,b));

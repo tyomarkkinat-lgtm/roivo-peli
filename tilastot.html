@@ -31,7 +31,7 @@ fetch(URL_+'/rest/v1/rpc/roivo_stats',{method:'POST',headers:{apikey:KEY,'Conten
    <div class="card"><div class="k">${n(e.world_complete)}</div><div class="l">Maailmoja läpäisty</div></div>
   </div>
   <div class="card"><h2>Pelikerrat päivittäin</h2>${days.length?`<div class="bars">${days.map(x=>`<div class="bar" style="height:${Math.max(4,x.sessions/mx*100)}%"><span>${x.sessions}</span></div>`).join('')}</div><div class="days">${days.map(x=>`<div>${x.day.slice(8)}.${x.day.slice(5,7)}.</div>`).join('')}</div>`:'<p class="l">Ei vielä pelikertoja.</p>'}</div>
-  <div class="card"><h2>Maailmat</h2><table><tr><th>Maailma</th><th>Pelaajia</th><th>Aloituksia</th><th>Läpäisty</th><th>Läpäisy-%</th></tr>
+  <div class="card"><h2>Maailmat</h2><table><tr><th>Maailma</th><th>Pelaajia</th><th>Aloituksia</th><th>Läpäisty</th><th>%</th></tr>
    ${[1,2,3,4,5].map(i=>{const w=(d.worlds||[]).find(x=>x.world===i)||{};return `<tr><td>${i} ${W[i]}</td><td>${n(w.players)}</td><td>${n(w.starts)}</td><td>${n(w.completed)}</td><td>${pc(w.completed,w.starts)}</td></tr>`}).join('')}</table></div>
   <div class="card"><h2>Roivo-linkit ja jakaminen</h2><table>
    <tr><td>IT-pikatestin klikkaukset</td><td>${n(e.cta_pikatesti)}</td></tr><tr><td>Roivon sivun klikkaukset</td><td>${n(e.cta_roivo)}</td></tr>
