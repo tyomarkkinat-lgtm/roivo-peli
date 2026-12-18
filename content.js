@@ -199,21 +199,21 @@ window.RBS_CONTENT={
       ],
       extra:'Aiemmat maailmat vaikuttavat: Surviven tietoturvainvestoinnit tehostavat Tietoturvaa, läpäisty Connect nostaa Automaation tuottoa ja läpäisty Optimize laskee hintoja.'},
     w5:{name:'Deliver',
-      idea:'Johdat konepajaa neljä viikkoa. Tilauksia valmistuu vain sen verran kuin hitain vaihe sallii. Maailma kuvaa IT:n vaikutusta toimitusketjuun: pullonkaulaa, lisenssejä, vastuita ja varautumista.',
-      goal:'Kassa pysyy plussalla joka viikon lopussa ja vähintään 90 % uuden asiakkaan tilauksista lähtee ajallaan. Pisteet tulevat toimituksista ja loppukassasta. Kolme tähteä vaatii lähes parhaan ratkaisun.',
-      fail:'Viikon suunnitteluun on rajattu aika. Kun aika loppuu, viikko ajetaan nykyisillä päätöksillä. Jäljelle jäänyt aika tuo lisäpisteitä. Peli ei pääty kesken kuun. Jos kassa menee miinukselle tai uuden asiakkaan tilaukset myöhästyvät, tavoite jää saavuttamatta. Samat luvut ja sama häiriö toistuvat uusintapelissä.',
-      desktop:'Napauta asemia ja paneeleita hiirellä. Siirrä työtunteja painikkeilla − ja +. Aja viikko, kun päätökset ovat valmiit.',
-      mobile:'Napauta asemia ja paneeleita. Siirrä työtunteja painikkeilla − ja +. Aja viikko, kun päätökset ovat valmiit.',
+      idea:'Johdat konepajaa neljä viikkoa. Laatikot kulkevat tarkistuksen, koneiden sekä laadun ja lavauksen kautta rekkaan. Tilauksia valmistuu vain sen verran kuin hitain asema ehtii. Maailma kuvaa IT:n vaikutusta toimitusketjuun: pullonkaulaa, lisenssejä ja varautumista.',
+      goal:'Kassa pysyy plussalla joka viikon lopussa ja vähintään 90 % Laakeritalon tilauksista lähtee samalla viikolla. Pisteet tulevat toimituksista, loppukassasta ja ilmoitetuista huijauksista. Kolme tähteä vaatii 12 500 pistettä.',
+      fail:'Viikko kestää vajaan minuutin. Viikon lopussa rekka lähtee, ja kiinteät kulut 3 000 € maksetaan. Myöhästynyt viikkotoimitus maksaa sakon. Jonoon jääneet tilaukset jatkavat seuraavalla viikolla. Peli ei pääty kesken kuun.',
+      desktop:'Raahaa työntekijä hiirellä asemalta toiselle, tai klikkaa työntekijää ja sitten asemaa. Klikkaa Excel-merkkiä, niin katko purkautuu. Klikkaa laatikkoa jonossa, niin se siirtyy jonon kärkeen. Välilyönti aloittaa viikon. P tai Esc pysäyttää pelin.',
+      mobile:'Raahaa työntekijä asemalta toiselle, tai napauta työntekijää ja sitten asemaa. Napauta Excel-merkkiä, niin katko purkautuu. Napauta laatikkoa jonossa, niin se siirtyy jonon kärkeen.',
       legend:[
-        ['flow','Asemat','Tarkistus, koneet sekä laatu ja lavaus. Viikon toimitukset ovat hitaimman aseman verran. Asemien välissä näkyy, montako tilausta pääsee eteenpäin, ja palkki näyttää aseman kapasiteetin suhteessa tilauksiin. Napauttamalla kartoitat aseman.'],
-        ['skill','Työtunnit','Tarkistuksella, lavauksella ja asiakaspalvelulla on yhteensä 60 tuntia viikossa. Asiakaspalvelusta otetut tunnit jättävät viestejä odottamaan.'],
-        ['bolt','Kehitystunnit','8 tuntia viikossa käyttöönottoihin ja harjoitteluun. Hyöty tulee usein vasta seuraavalla viikolla.'],
-        ['contract','Sopimuskaappi','Lisenssit, toimittajat ja asiakassopimukset. Täältä löytyy tietoa, jota muualla ei kerrota.'],
-        ['e_phish','Viestit','Viestejä tulee suunnittelun aikana. Osa on aitoja ja tarpeellisia, osa huijauksia. Huijauksen klikkaaminen ei näy heti.'],
-        ['outage','Häiriö','Viikon 3 päivitys epäonnistuu, ja koneet hidastuvat. Varamenettely, testattu varmuuskopio ja aiemmat valinnat ratkaisevat, paljonko häiriö maksaa.'],
-        ['price','Sopimussakko','Sopimusasiakkaan myöhästynyt viikkotoimitus maksaa sakon.']
+        ['flow','Asemat','Tarkistus, koneet sekä laatu ja lavaus. Jokainen asema kertoo, montako tilausta se ehtii viikossa. Hitain asema on merkitty pullonkaulaksi, ja sen eteen kasaantuu laatikoita.'],
+        ['skill','Työntekijät','Kuusi työntekijää jakautuu tarkistukseen, lavaukseen ja asiakaspalveluun. Koneet toimivat ilman työntekijöitä. Siirtäminen vie hetken.'],
+        ['contract','Asiakkaat','Teräsmylly ja vakioasiakkaat tilaavat joka viikko. Laakeritalo aloittaa viikolla 2: sen laatikot ovat kultaisia ja niissä on tähti.'],
+        ['e_phish','Saapuneet','Viestejä tulee kesken viikon. Osa on aitoja ja tarpeellisia, osa huijauksia. Peli pysähtyy, kun luet viestiä.'],
+        ['bolt','Excel-katko','Joku alkaa siirtää tietoja käsin, ja asema hidastuu puoleen. Napauta Excel-merkkiä.'],
+        ['outage','Häiriö','Viikon 3 päivitys epäonnistuu, ja koneet pysähtyvät. Huoltokatkon kuittaus, testattu varmuuskopio ja aiemmat klikkaukset ratkaisevat, kauanko katko kestää.'],
+        ['price','Investoinnit','Viikkojen välissä voit ostaa automaattitarkistuksen, lisälisenssin, testatun varmuuskopion, monivaiheisen tunnistautumisen tai lisätyöntekijän.']
       ],
-      extra:'Peli on deterministinen: sama päätös tuottaa aina saman tuloksen. Uusintapelissä näet edellisen kierroksen toimitukset.'}
+      extra:'Viikot ovat samanlaiset joka pelissä, joten uusintapelissä voit kokeilla toista ratkaisua.'}
   },
   cardTagline:'IT-johtamisen asiantuntijatalo'
 };

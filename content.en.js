@@ -182,21 +182,21 @@ window.RBS_CONTENT_EN={
       ],
       extra:'Earlier worlds matter: security upgrades in Survive strengthen Security, finishing Connect raises Automation income and finishing Optimize lowers prices.'},
     w5:{name:'Deliver',
-      idea:'You run a machine shop for four weeks. Orders only get done as fast as the slowest step allows. This world shows how IT affects the supply chain: bottlenecks, licences, ownership and preparedness.',
-      goal:'Cash stays positive at the end of every week and at least 90% of the new customer’s orders ship on time. Points come from deliveries and final cash. Three stars need a near-perfect plan.',
-      fail:'Planning each week is timed. When time runs out, the week runs with your current decisions. Time left over earns bonus points. The game does not stop mid-month. If cash goes negative or the new customer’s orders are late, you miss the goal. The same numbers and the same incident return when you replay.',
-      desktop:'Click stations and panels. Move work hours with − and +. Run the week when your decisions are ready.',
-      mobile:'Tap stations and panels. Move work hours with − and +. Run the week when your decisions are ready.',
+      idea:'You run a machine shop for four weeks. Boxes go through checking, the machines and quality and packing onto the truck. Orders only get done as fast as the slowest station allows. The world shows how IT affects the supply chain: the bottleneck, licences and preparedness.',
+      goal:'Cash stays positive at the end of every week and at least 90% of Laakeritalo’s orders ship in the same week. Points come from deliveries, closing cash and reported scams. Three stars take 12,500 points.',
+      fail:'A week lasts just under a minute. At the end of the week the truck leaves and fixed costs of €3,000 are paid. A late weekly delivery costs a penalty. Orders left in the queue carry on next week. The game does not end mid-month.',
+      desktop:'Drag a worker with the mouse from one station to another, or click a worker and then a station. Click an Excel badge to clear the stoppage. Click a box in a queue to move it to the front. Space starts the week. P or Esc pauses.',
+      mobile:'Drag a worker from one station to another, or tap a worker and then a station. Tap an Excel badge to clear the stoppage. Tap a box in a queue to move it to the front.',
       legend:[
-        ['flow','Stations','Checking, machines, and quality and packing. Weekly deliveries equal the slowest station. Between the stations you see how many orders get through, and the bar shows each station’s capacity against the orders. Tap a station to assess it.'],
-        ['skill','Work hours','Checking, packing and customer service share 60 hours a week. Hours taken from customer service leave messages waiting.'],
-        ['bolt','Development hours','8 hours a week for rollouts and practice. The benefit often arrives the following week.'],
-        ['contract','Contract cabinet','Licences, vendors and customer contracts. It holds information you will not find anywhere else.'],
-        ['e_phish','Messages','Messages arrive while you plan. Some are genuine and needed, some are scams. Clicking a scam does not show right away.'],
-        ['outage','Incident','The week 3 update fails and the machines slow down. A fallback, a tested backup and earlier choices decide what it costs.'],
-        ['price','Contract penalty','A late weekly delivery to a contract customer costs a penalty.']
+        ['flow','Stations','Checking, the machines and quality and packing. Each station shows how many orders it can do a week. The slowest station is marked as the bottleneck, and boxes pile up in front of it.'],
+        ['skill','Workers','Six workers split between checking, packing and customer service. The machines run without workers. Moving someone takes a moment.'],
+        ['contract','Customers','Teräsmylly and the regular customers order every week. Laakeritalo starts in week 2: its boxes are gold with a star.'],
+        ['e_phish','Inbox','Messages arrive mid-week. Some are real and needed, some are scams. The game pauses while you read.'],
+        ['bolt','Excel stoppage','Someone starts moving data by hand and the station slows to half speed. Tap the Excel badge.'],
+        ['outage','Incident','The week 3 update fails and the machines stop. Acknowledging the maintenance notice, a tested backup and earlier clicks decide how long the outage lasts.'],
+        ['price','Investments','Between weeks you can buy automatic checking, an extra licence, a tested backup, multi-factor authentication or an extra worker.']
       ],
-      extra:'The game is deterministic: the same decision always gives the same result. When you replay, you see last run’s deliveries.'}
+      extra:'The weeks are the same in every game, so on a replay you can try a different approach.'}
   },
   cardTagline:'IT leadership consultancy'
 };

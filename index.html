@@ -293,7 +293,7 @@ const WORLDS=[
   {k:'w2',n:'02',name:'Connect',sub:$t('Laita tieto liikkumaan','Get the data moving'),img:'connect',min:'13 min',rounds:5,unit:$t('Prosessi','Process')},
   {k:'w3',n:'03',name:'Optimize',sub:$t('Hallitse IT-kustannuksia','Control IT costs'),img:'optimize',min:'15 min',rounds:5,unit:$t('Kierros','Round')},
   {k:'w4',n:'04',name:'Defend & Grow',sub:$t('Rakenna kestävä yritys','Build a resilient company'),img:'town',min:'20 min',rounds:8,unit:$t('Aalto','Wave')},
-  {k:'w5',n:'05',name:'Deliver',sub:$t('Pidä tilaukset liikkeessä','Keep orders moving'),img:'deliver',min:'18 min',rounds:4,unit:$t('Viikko','Week')}
+  {k:'w5',n:'05',name:'Deliver',sub:$t('Pidä tilaukset liikkeessä','Keep orders moving'),img:'deliver',min:'8 min',rounds:4,unit:$t('Viikko','Week')}
 ];
 const NOW=()=>DEV&&DEV.pvm?new Date(DEV.pvm+'T12:00:00'):new Date();
 const START_CASH={w2:300,w3:400}; // Defend & Grow ja Deliver asettavat oman aloituskassansa
@@ -929,7 +929,6 @@ if(DEV){const b=document.createElement('div');b.id='devbar';b.setAttribute('role
 <script src="connect.js"></script>
 <script src="optimize.js"></script>
 <script src="defend.js"></script>
-<script src="deliver-model.js"></script>
 <script src="deliver.js"></script>
 </body>
 </html>
