@@ -317,7 +317,7 @@ function analyse(w,queueN,lostUU,ref,leftN){
   let next='';
   if(w<3){const N=WEEKS[w+1],base=N.dem.av+N.dem.va+N.dem.uu+(N.urgent||[]).length,need=base+queueN+capM();
     const caps={T:capWeek('T'),S:capWeek('S'),K:capWeek('K')},low=['T','S','K'].reduce((a,k)=>caps[k]<caps[a]?k:a,'T');
-    next=$t(`Ensi viikolla tulee noin ${need} tilausta (myynti ja jono mukana). Hitain asema ${STN[low]} ehtii nykyisellä väellä ${caps[low]}.`,`Next week brings about ${need} orders (sales and queue included). The slowest station, ${STN[low]}, can do ${caps[low]} with the current staff.`)+' '+
+    next=$t(`Tulossa noin ${need} tilausta, kun myynti ja jono lasketaan mukaan. Hitain asema ${STN[low]} ehtii nykyisellä väellä ${caps[low]}.`,`About ${need} orders are coming, counting sales and the queue. The slowest station, ${STN[low]}, can do ${caps[low]} with the current staff.`)+' '+
       (caps[low]<need?$t(`Se ei riitä: siirrä väkeä asemalle ${STN[low]}${capM()?' myynnistä':''} tai rekrytoi.`,`That is not enough: move people to ${STN[low]}${capM()?' from sales':''} or recruit.`)
         :caps[low]>need+10&&w+1<3?$t('Kapasiteettia jää yli. Lisämyynti kannattaa.','There is spare capacity. Extra sales pay off.'):$t('Se riittää.','That is enough.'));
     if(w+1===1)next+=' '+$t('Laakeritalon tilaus pitää vahvistaa Saapuneista.','Laakeritalo’s order must be confirmed in your inbox.');

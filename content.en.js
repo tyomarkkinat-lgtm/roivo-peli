@@ -199,7 +199,7 @@ window.RBS_CONTENT_EN={
         ['outage','Incident','The week 3 update fails and the machines stop. Acknowledging the maintenance notice, a tested backup and earlier clicks decide how long the outage lasts.'],
         ['price','Investments','Between weeks you can buy automatic checking, an extra licence, a tested backup, multi-factor authentication or CRM and marketing automation.']
       ],
-      extra:'The weeks are the same in every game, so on a replay you can try a different approach.'}
+      extra:'After every week you see what went well, what to improve and what is coming next week. The weeks are the same in every game, so on a replay you can try a different approach.'}
   },
   cardTagline:'IT leadership consultancy'
 };

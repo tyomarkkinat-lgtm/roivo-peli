@@ -216,7 +216,7 @@ window.RBS_CONTENT={
         ['outage','Häiriö','Viikon 3 päivitys epäonnistuu, ja koneet pysähtyvät. Huoltokatkon kuittaus, testattu varmuuskopio ja aiemmat klikkaukset ratkaisevat, kauanko katko kestää.'],
         ['price','Investoinnit','Viikkojen välissä voit ostaa automaattitarkistuksen, lisälisenssin, testatun varmuuskopion, monivaiheisen tunnistautumisen tai CRM:n ja markkinointiautomaation.']
       ],
-      extra:'Viikot ovat samanlaiset joka pelissä, joten uusintapelissä voit kokeilla toista ratkaisua.'}
+      extra:'Jokaisen viikon jälkeen näet, mikä meni hyvin, mitä kannattaa parantaa ja mitä ensi viikolla on tulossa. Viikot ovat samanlaiset joka pelissä, joten uusintapelissä voit kokeilla toista ratkaisua.'}
   },
   cardTagline:'IT-johtamisen asiantuntijatalo'
 };
