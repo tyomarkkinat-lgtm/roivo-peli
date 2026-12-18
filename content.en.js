@@ -183,8 +183,8 @@ window.RBS_CONTENT_EN={
       extra:'Earlier worlds matter: security upgrades in Survive strengthen Security, finishing Connect raises Automation income and finishing Optimize lowers prices.'},
     w5:{name:'Deliver',
       idea:'You run a machine shop for four weeks. Boxes go through checking, the machines and quality and packing onto the truck. Orders only get done as fast as the slowest station allows. The world shows how IT affects the supply chain: the bottleneck, licences and preparedness.',
-      goal:'Cash stays positive at the end of every week and at least 90% of Laakeritalo’s orders ship in the same week. Points come from deliveries, closing cash and reported scams. Three stars take 13,500 points.',
-      fail:'A week lasts just under a minute. At the end of the week the truck leaves and fixed costs of €3,000 plus extra staff wages are paid. A late weekly delivery costs a penalty. Orders left in the queue carry on next week. The game does not end mid-month.',
+      goal:'Cash is positive at the end of the month and at least 90% of Laakeritalo’s orders ship in the same week. Points come from deliveries, closing cash and reported scams. Three stars take 13,500 points.',
+      fail:'A week lasts just under a minute. At the end of the week the truck leaves and fixed costs of €3,000 plus extra staff wages are paid. If cash is negative at the end of a week, the bank charges €300 for the overdraft. A late weekly delivery costs a penalty. Orders left in the queue carry on next week. The game does not end mid-month.',
       desktop:'Drag a worker with the mouse from one station to another, or click a worker and then a station. Click an Excel badge to clear the stoppage. Click a box in a queue to move it to the front. Space starts the week. P or Esc pauses.',
       mobile:'Drag a worker from one station to another, or tap a worker and then a station. Tap an Excel badge to clear the stoppage. Tap a box in a queue to move it to the front.',
       legend:[

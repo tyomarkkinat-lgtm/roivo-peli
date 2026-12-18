@@ -9,7 +9,7 @@ const CU={av:{name:'Teräsmylly Oy',short:'Teräsmylly',role:$t('Avainasiakas','
   uu:{name:'Laakeritalo Oy',short:'Laakeritalo',role:$t('Uusi asiakas','New customer'),price:110,sakko:1200,tape:'#E5B65D'}};
 const STN={M:$t('Myynti','Sales'),T:$t('Tarkistus','Checking'),S:$t('Koneet','Machines'),K:$t('Laatu ja lavaus','Quality and packing'),A:$t('Asiakaspalvelu','Customer service')};
 const WEEK=()=>({harj:52,it:46,legend:42}[SAVE.diff]||46);
-const FIXED=3000,START=800,MSG_REFUND=40,GOAL_ON_TIME=.9;
+const FIXED=3000,START=1200,OVERDRAFT=300,MSG_REFUND=40,GOAL_ON_TIME=.9;
 const DUR={T:2.4,Tauto:1.5,S:1.6,K:1.8,A:3.0,M:4.0,Mcrm:2.6};
 const HIRE=600,SALARY=400,URGENT_BONUS=300,URGENT_T=20,MAXW=9,BASEW=6;
 const STAR2=11000,STAR3=13500;
@@ -90,7 +90,7 @@ function intro(){
   <p>${$t('Johdat konepajaa neljä viikkoa. Laatikot kulkevat tarkistuksen, koneiden sekä laadun ja lavauksen kautta rekkaan. Uusi asiakas aloittaa viikolla 2.','You run a machine shop for four weeks. Boxes go through checking, the machines and quality and packing onto the truck. A new customer starts in week 2.')}</p>
   <ul>${$t(['Raahaa työntekijä asemalta toiselle, tai napauta työntekijää ja sitten asemaa.','Kun tilauksia on vähän, siirrä väkeä myyntiin. Kun tilauksia tulee paljon, siirrä väki pullonkaulaan.','Rekrytointi tuo lisää väkeä, mutta maksaa ja on riski.','Hoida Excel-katkot ja kiiretilaukset ja lue Saapuneet: osa viesteistä on huijauksia.'],
     ['Drag a worker from one station to another, or tap a worker and then a station.','When orders are scarce, move people into sales. When orders pour in, move people to the bottleneck.','Recruiting adds staff, but it costs money and carries risk.','Handle Excel stoppages and rush orders, and read your inbox: some messages are scams.']).map(x=>`<li>${x}</li>`).join('')}</ul>
-  <div class="tip"><b>${$t('Tavoite','Goal')}</b>${$t(`Kassa pysyy plussalla joka viikon lopussa ja vähintään ${pc(GOAL_ON_TIME*100)} Laakeritalon tilauksista lähtee samalla viikolla.`,`Cash stays positive at the end of every week and at least ${pc(GOAL_ON_TIME*100)} of Laakeritalo’s orders ship in the same week.`)}</div>
+  <div class="tip"><b>${$t('Tavoite','Goal')}</b>${$t(`Kassa on plussalla kuun lopussa ja vähintään ${pc(GOAL_ON_TIME*100)} Laakeritalon tilauksista lähtee samalla viikolla. Jos kassa käy viikon lopussa miinuksella, pankki perii ${eur(OVERDRAFT)}.`,`Cash is positive at the end of the month and at least ${pc(GOAL_ON_TIME*100)} of Laakeritalo’s orders ship in the same week. If cash is negative at the end of a week, the bank charges ${eur(OVERDRAFT)}.`)}</div>
   ${R.note('w5')}
   <div class="row"><button class="btn" id="go">${$t('Aloita','Start')}</button><button class="btn ghost" id="rl">${$t('Säännöt','Rules')}</button><button class="btn ghost" id="toHub">${$t('Päävalikkoon','Main menu')}</button></div>`);
   $('#rl').onclick=()=>R.rules('w5',intro);$('#toHub').onclick=R.toHub;
@@ -250,10 +250,11 @@ function endWeek(){
   const leave=G.workers.filter(x=>x.hiredW===w&&x.risky);for(const x of leave){G.workers.splice(G.workers.indexOf(x),1);lines.push($t('Uusi työntekijä lähti kilpailijalle. Rekrytointimaksu meni hukkaan.','A new hire left for a competitor. The recruitment fee was wasted.'))}
   G.kassa-=FIXED+sak+ref+sal;G.sakot+=sak;G.refunds+=ref;G.salaries+=sal;G.msgs=0;
   G.excel={};const queueN=G.boxes.length+G.jobs.T.length+G.jobs.S.length+G.jobs.K.length+G.moving.length;
-  if(G.kassa<0)G.cashOk=false;
+  if(G.kassa<0){G.kassa-=OVERDRAFT;G.overdraft=(G.overdraft||0)+OVERDRAFT;lines.push($t(`Kassa meni miinukselle. Pankki perii tilinylityksestä ${eur(OVERDRAFT)}.`,`Cash went negative. The bank charges ${eur(OVERDRAFT)} for the overdraft.`))}
   G.hist.push({ship:G.wk.ship,dem:G.wk.dem,queue:queueN,kassa:G.kassa});
   R.track('round_complete',{world:5,round:w+1,secs:Math.round(G.t)});
   const ok=G.wk.ship>=G.wk.dem;SFX[ok?'win':'warn']();hud();draw();
+  const sal_=sal;
   const rows=[[$t('Toimitettu','Delivered'),`${G.wk.ship} / ${G.wk.dem}`],[$t('Myynti','Sales'),eur(G.wk.rev)],[$t('Kiinteät kulut','Fixed costs'),'−'+eur(FIXED)]];
   if(sak)rows.push([$t('Sakot','Penalties'),'−'+eur(sak)]);if(sal)rows.push([$t('Lisäväen palkat','Extra staff wages'),'−'+eur(sal)]);if(G.wk.urgOk)rows.push([$t('Kiirebonukset','Rush bonuses'),'+'+eur(G.wk.urgOk*URGENT_BONUS)]);if(ref)rows.push([$t('Hyvitykset','Refunds'),'−'+eur(ref)]);
   const last=w===3;
@@ -261,7 +262,7 @@ function endWeek(){
    ${lines.length?`<div class="alert">${lines.join(' ')}</div>`:''}${!sak?`<p>${$t('Sopimusasiakkaiden toimitukset lähtivät ajallaan.','Contract customers’ deliveries left on time.')}</p>`:''}
    ${queueN?`<p class="small">${$t(`Jonoon jäi ${queueN} tilausta. Ne jatkavat ensi viikolla.`,`${queueN} orders stayed in the queue. They continue next week.`)}</p>`:''}
    <table class="tbl">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}<tr><td><b>${$t('Kassa','Cash')}</b></td><td><b style="color:${G.kassa<0?'var(--terra)':'inherit'}">${eur(G.kassa)}</b></td></tr></table>
-   ${G.kassa<0?`<p class="small">${$t('Kassa on miinuksella. Tavoite jää saavuttamatta, mutta voit pelata kuun loppuun.','Cash is negative. The goal is missed, but you can play to the end of the month.')}</p>`:''}
+   ${G.kassa<0?`<p class="small">${$t('Kassa on miinuksella. Jos se on miinuksella vielä kuun lopussa, tavoite jää saavuttamatta.','Cash is negative. If it is still negative at the end of the month, the goal is missed.')}</p>`:''}
    <div class="row"><button class="btn" id="nx">${last?$t('Kuukauden tulos','Month result'):$t('Investoinnit','Investments')}</button></div>`,true);
   $('#nx').onclick=last?finish:shop;
 }
@@ -322,7 +323,7 @@ function handle(id,a){
 
 // ---------- tulos ----------
 function finish(){
-  stop();const w=W5(),onTime=G.uuTot?G.uuOn/G.uuTot:0,goal=G.cashOk&&onTime>=GOAL_ON_TIME;
+  stop();const w=W5(),onTime=G.uuTot?G.uuOn/G.uuTot:0;G.cashOk=G.kassa>=0;const goal=G.cashOk&&onTime>=GOAL_ON_TIME;
   const score=Math.max(0,G.shipTot*50+Math.max(0,G.kassa)+G.reported*100);
   const stars=goal?(score>=STAR3?3:score>=STAR2?2:1):0;
   w.done=w.done||goal;w.score=score;w.best=Math.max(w.best||0,score);w.stars=Math.max(w.stars||0,stars);w.round=0;w.snap=null;
@@ -330,7 +331,7 @@ function finish(){
   R.track('world_complete',{world:5,score,goal:goal?1:0});R.track('w5_stars',{stars});
   if(['w1','w2','w3','w4','w5'].every(k=>SAVE[k]&&SAVE[k].done)&&goal)R.track('game_complete');R.persist();
   const dem=WEEKS.reduce((a,W)=>a+W.dem.av+W.dem.va+W.dem.uu,0)+G.sold+G.urgTot;
-  const losses=[[G.sakot,$t('Sopimussakot','Contract penalties')],[G.scamLoss,$t('Maksut huijareille','Payments to scammers')],[G.refunds,$t('Hyvitykset vastaamattomista viesteistä','Refunds for unanswered messages')]].sort((a,b)=>b[0]-a[0]);
+  const losses=[[G.sakot,$t('Sopimussakot','Contract penalties')],[G.scamLoss,$t('Maksut huijareille','Payments to scammers')],[G.refunds,$t('Hyvitykset vastaamattomista viesteistä','Refunds for unanswered messages')],[G.overdraft||0,$t('Tilinylityskulut','Overdraft charges')],[G.hires&&G.workers.length<BASEW+G.hires?HIRE*(BASEW+G.hires-G.workers.length):0,$t('Hukkaan menneet rekrytoinnit','Wasted recruitment fees')]].sort((a,b)=>b[0]-a[0]);
   const cl=[];
   if(G.clicked.includes('uutinen'))cl.push($t('Avasit uutislinkin viikolla 1. Hyökkääjä odotti järjestelmässä ja pidensi häiriötä.','You opened the news link in week 1. The attacker waited in the system and made the outage longer.'));
   if(G.clicked.includes('salasana'))cl.push(lv('mfa')?$t('Annoit tunnukset viikolla 2. Monivaiheinen tunnistautuminen esti niiden käytön.','You gave away your credentials in week 2. Multi-factor authentication stopped them being used.'):$t('Annoit tunnukset viikolla 2. Hyökkääjä käytti niitä häiriöviikolla.','You gave away your credentials in week 2. The attacker used them in the incident week.'));

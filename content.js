@@ -200,8 +200,8 @@ window.RBS_CONTENT={
       extra:'Aiemmat maailmat vaikuttavat: Surviven tietoturvainvestoinnit tehostavat Tietoturvaa, läpäisty Connect nostaa Automaation tuottoa ja läpäisty Optimize laskee hintoja.'},
     w5:{name:'Deliver',
       idea:'Johdat konepajaa neljä viikkoa. Laatikot kulkevat tarkistuksen, koneiden sekä laadun ja lavauksen kautta rekkaan. Tilauksia valmistuu vain sen verran kuin hitain asema ehtii. Maailma kuvaa IT:n vaikutusta toimitusketjuun: pullonkaulaa, lisenssejä ja varautumista.',
-      goal:'Kassa pysyy plussalla joka viikon lopussa ja vähintään 90 % Laakeritalon tilauksista lähtee samalla viikolla. Pisteet tulevat toimituksista, loppukassasta ja ilmoitetuista huijauksista. Kolme tähteä vaatii 13 500 pistettä.',
-      fail:'Viikko kestää vajaan minuutin. Viikon lopussa rekka lähtee, ja kiinteät kulut 3 000 € sekä lisäväen palkat maksetaan. Myöhästynyt viikkotoimitus maksaa sakon. Jonoon jääneet tilaukset jatkavat seuraavalla viikolla. Peli ei pääty kesken kuun.',
+      goal:'Kassa on plussalla kuun lopussa ja vähintään 90 % Laakeritalon tilauksista lähtee samalla viikolla. Pisteet tulevat toimituksista, loppukassasta ja ilmoitetuista huijauksista. Kolme tähteä vaatii 13 500 pistettä.',
+      fail:'Viikko kestää vajaan minuutin. Viikon lopussa rekka lähtee, ja kiinteät kulut 3 000 € sekä lisäväen palkat maksetaan. Jos kassa on viikon lopussa miinuksella, pankki perii tilinylityksestä 300 €. Myöhästynyt viikkotoimitus maksaa sakon. Jonoon jääneet tilaukset jatkavat seuraavalla viikolla. Peli ei pääty kesken kuun.',
       desktop:'Raahaa työntekijä hiirellä asemalta toiselle, tai klikkaa työntekijää ja sitten asemaa. Klikkaa Excel-merkkiä, niin katko purkautuu. Klikkaa laatikkoa jonossa, niin se siirtyy jonon kärkeen. Välilyönti aloittaa viikon. P tai Esc pysäyttää pelin.',
       mobile:'Raahaa työntekijä asemalta toiselle, tai napauta työntekijää ja sitten asemaa. Napauta Excel-merkkiä, niin katko purkautuu. Napauta laatikkoa jonossa, niin se siirtyy jonon kärkeen.',
       legend:[
