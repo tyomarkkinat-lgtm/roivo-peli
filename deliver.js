@@ -577,5 +577,4 @@ function draw(){
 function wrap(c,txt,x,y,maxW,lh){let line='';for(const w of txt.split(' ')){const t=line?line+' '+w:w;if(c.measureText(t).width>maxW&&line){c.fillText(line,x,y);y+=lh;line=w}else line=t}c.fillText(line,x,y)}
 
 R.worlds.w5={start,stop,_g:()=>G}; // _g: testauskäyttöön
-if(/[?&]testi/.test(location.search))window.__deliver={G:()=>G,moveWorker,handle,openInbox,step,hire,analyse};
 }

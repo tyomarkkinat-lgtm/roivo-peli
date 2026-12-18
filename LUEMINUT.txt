@@ -36,18 +36,11 @@ ROIVO Business Survival – julkaisuohje
      ovat tiedostossa content.js. Niitä voi muokata koskematta pelilogiikkaan.
    - Pikatestin ja roivo.fi:n osoitteet ovat content.js-tiedoston alussa (links).
 
-4. Julkaisupäivät ja testitila (index.html, kohta HUB)
+4. Julkaisupäivät (index.html, kohta HUB)
    - RELEASE: maailmojen julkaisupäivät. Kaikki maailmat ovat auki 18.12.2026 alkaen.
      w5 (Deliver) 22.12.2026. Arvo 'tulossa' pitää maailman kiinni ilman päivämäärää.
      null = auki heti. Maailma aukeaa päivän alkaessa pelaajan oman kellon mukaan.
-   - Testitila kehittäjille ja testaajille:
-       .../roivo-peli/?testi                   kaikki maailmat auki
-       .../roivo-peli/en/?testi                sama englanniksi
-       .../roivo-peli/?testi&pvm=2026-12-18    peli sellaisena kuin pelaaja näkee sen 18.12.
-       .../roivo-peli/?testi=pois              takaisin tavalliseen näkymään
-     Selain muistaa testitilan, kunnes siitä poistutaan. Sivun alareunassa näkyy keltainen TESTITILA-palkki.
-     Testitilassa seuranta on pois päältä, ja edistyminen tallentuu erilleen pelaajan omasta tallennuksesta.
-     Vanha osoite #esikatselu toimii edelleen ja avaa testitilan.
+   - Testitila on poistettu: pelissä on yksi tila. Uutta maailmaa voi testata paikallisesti ennen julkaisua.
    - Lukitus on selaimessa toimiva julkaisuajastin, ei pääsynhallinta. Koodi on julkisessa repossa,
      joten asiaa tunteva voi avata maailmat etuajassa. Pelin julkaisussa tällä ei ole merkitystä.
 

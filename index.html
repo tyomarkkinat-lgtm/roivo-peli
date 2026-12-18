@@ -56,10 +56,6 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .card .meta{font-size:13px;color:var(--mute)}
 .card .act{margin-top:auto;padding-top:8px}
 .card.locked .thumb{filter:grayscale(.7) brightness(.5)}
-#devbar{position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#ffd84d;color:#1a1033;font:600 13px/1.3 system-ui,sans-serif;padding:7px 12px;text-align:center}
-#devbar a{color:#1a1033;margin-left:8px;text-decoration:underline}
-#devbar{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:30px}
-body.dev .screen{bottom:30px}body.dev #w-deliver .toast5{margin-bottom:30px}body.dev .hub{padding-bottom:40px}
 .lockbadge{position:absolute;top:10px;right:10px;background:rgba(11,6,40,.85);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--peach)}
 .about{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;justify-content:center;margin:20px auto 0;max-width:900px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:rgba(11,6,40,.78)}
 .about p{margin:0;flex:1 1 100%;font-size:15px;text-align:center}.about b{color:var(--peach)}
@@ -226,21 +222,13 @@ const pc=n=>Math.round(n)+(LANG==='en'?'%':' %');
 const C=LANG==='en'?window.RBS_CONTENT_EN:window.RBS_CONTENT;
 document.documentElement.lang=LANG;
 const PIKATESTI_URL=C.links.pikatesti; // muokkaa content.js-tiedostossa
-// ---------- testitila kehittäjille ----------
-// ?testi        avaa kaikki maailmat tässä selaimessa. Valinta muistetaan, kunnes testitilasta poistutaan.
-// ?testi&pvm=2026-12-18  näyttää pelin niin kuin se näkyy pelaajille sinä päivänä (julkaisujen testaus).
-// ?testi=pois   palauttaa tavallisen näkymän.  Vanha #esikatselu toimii edelleen.
-// Testitilassa seuranta on pois ja edistyminen tallentuu erilleen pelaajan omasta tallennuksesta.
-const DEVKEY='roivo-bs-dev';
-const DEV=(()=>{const q=new URLSearchParams(location.search);
-  try{if(q.get('testi')==='pois'){localStorage.removeItem(DEVKEY);return null}
-    if(q.has('testi')||location.hash==='#esikatselu'){const p=/^\d{4}-\d{2}-\d{2}$/.test(q.get('pvm')||'')?q.get('pvm'):null;localStorage.setItem(DEVKEY,JSON.stringify({pvm:p}));return{pvm:p}}
-    const s=localStorage.getItem(DEVKEY);return s?JSON.parse(s):null}catch(e){return q.has('testi')?{pvm:null}:null}})();
+// Testitila on poistettu. Siivotaan vanha valinta selaimesta, jos se on jäänyt talteen.
+try{localStorage.removeItem('roivo-bs-dev')}catch(e){}
 // Kävijäseuranta: kirjoita tähän pelin oma osoite (esim. 'peli.roivo.fi') ja lisää sama sivusto Plausibleen.
 // Seuranta käynnistyy vain siinä osoitteessa, ei esikatselussa.
 const PLAUSIBLE_DOMAIN='';
-if(!DEV&&PLAUSIBLE_DOMAIN&&location.hostname===PLAUSIBLE_DOMAIN){window.plausible=window.plausible||function(){(window.plausible.q=window.plausible.q||[]).push(arguments)};const sc=document.createElement('script');sc.defer=true;sc.dataset.domain=PLAUSIBLE_DOMAIN;sc.src='https://plausible.io/js/script.js';document.head.appendChild(sc)}
-const KEY=DEV?'roivo-bs-v1-testi':'roivo-bs-v1';
+if(PLAUSIBLE_DOMAIN&&location.hostname===PLAUSIBLE_DOMAIN){window.plausible=window.plausible||function(){(window.plausible.q=window.plausible.q||[]).push(arguments)};const sc=document.createElement('script');sc.defer=true;sc.dataset.domain=PLAUSIBLE_DOMAIN;sc.src='https://plausible.io/js/script.js';document.head.appendChild(sc)}
+const KEY='roivo-bs-v1';
 const DIFF={
   harj:{label:$t('Harjoittelija','Trainee'),note:$t('Hitaammat uhat, enemmän resursseja ja vähemmän vahinkoa.','Slower threats, more resources and less damage.'),speed:.82,dmg:.65,cash:1.25},
   it:{label:$t('IT-johtaja','IT Manager'),note:$t('Normaali pelimuoto. Tasapainoinen mutta haastava.','The standard game. Balanced but challenging.'),speed:1,dmg:1,cash:1},
@@ -286,7 +274,7 @@ const SFX={coin:()=>beep(880,.07,'square',.04,300),shield:()=>beep(520,.15,'tria
 
 // ---------- HUB ----------
 // Julkaisupäivät: null = auki heti. Maailma aukeaa päivän alkaessa pelaajan omaa kelloa käyttäen.
-// 'tulossa' = kiinni, julkaisupäivää ei ole vielä päätetty. Testitilassa (?testi) kaikki maailmat ovat auki.
+// 'tulossa' = kiinni, julkaisupäivää ei ole vielä päätetty.
 const RELEASE={w1:null,w2:null,w3:null,w4:null,w5:null};
 const WORLDS=[
   {k:'w1',n:'01',name:'Survive',sub:$t('Selviydy IT-uhista','Survive the IT threats'),img:'survive',min:'12 min',rounds:5,unit:$t('Kierros','Round')},
@@ -295,9 +283,9 @@ const WORLDS=[
   {k:'w4',n:'04',name:'Defend & Grow',sub:$t('Rakenna kestävä yritys','Build a resilient company'),img:'town',min:'20 min',rounds:8,unit:$t('Aalto','Wave')},
   {k:'w5',n:'05',name:'Deliver',sub:$t('Pidä tilaukset liikkeessä','Keep orders moving'),img:'deliver',min:'8 min',rounds:4,unit:$t('Viikko','Week')}
 ];
-const NOW=()=>DEV&&DEV.pvm?new Date(DEV.pvm+'T12:00:00'):new Date();
+const NOW=()=>new Date();
 const START_CASH={w2:300,w3:400}; // Defend & Grow ja Deliver asettavat oman aloituskassansa
-const isOpen=k=>(DEV&&!DEV.pvm)||!RELEASE[k]||(RELEASE[k]!=='tulossa'&&NOW()>=new Date(RELEASE[k]+'T00:00:00'));
+const isOpen=k=>!RELEASE[k]||(RELEASE[k]!=='tulossa'&&NOW()>=new Date(RELEASE[k]+'T00:00:00'));
 const relDay=k=>RELEASE[k]==='tulossa'?$t('myöhemmin','later'):new Date(RELEASE[k]+'T12:00:00').toLocaleDateString(NUM,LANG==='en'?{day:'numeric',month:'long'}:{day:'numeric',month:'numeric'});
 function renderHub(){
   document.querySelectorAll('.diff .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===SAVE.diff));
@@ -901,7 +889,6 @@ const svcLine=(wk,id)=>C.svc[wk]&&C.svc[wk][id]?`<span class="svc">Roivo: ${C.sv
 // ---------- mittaus ----------
 // Tapahtumat menevät dataLayeriin (GTM/GA4) ja Plausibleen, jos ne on lisätty sivulle omassa osoitteessa.
 function track(ev,props={}){
-  if(DEV)return;
   props={diff:SAVE.diff,...props};
   try{(window.dataLayer=window.dataLayer||[]).push({event:'rbs_'+ev,...props})}catch(e){}
   try{window.plausible&&window.plausible('rbs_'+ev,{props})}catch(e){}
@@ -921,9 +908,6 @@ function track(ev,props={}){
 window.RBS={$t,LANG,num,pc,rules,rulesFirst,C,note,svcLine,aboutPanel,SAVE,persist,track,showPanel,hidePanel,show,eur,SFX,DIFF,LEVELS,TIPS,PIKATESTI_URL,worldEnd,mkScreen,fitCanvas,shop2,wfresh,shieldPath,rr,$,worlds:{},
   toHub:()=>{for(const k in window.RBS.worlds)window.RBS.worlds[k].stop&&window.RBS.worlds[k].stop();toHub()},get muted(){return muted}};
 renderHub();
-if(DEV){const b=document.createElement('div');b.id='devbar';b.setAttribute('role','status');
-  b.innerHTML=`<b>${$t('TESTITILA','TEST MODE')}</b> · <a href="${location.pathname}?testi=pois${location.hash==='#en'?'#en':''}" style="margin:0 8px 0 0">${$t('Poistu','Leave')}</a> ${DEV.pvm?$t('Näkymä päivälle','View as on')+' '+new Date(DEV.pvm+'T12:00:00').toLocaleDateString(NUM):$t('Kaikki maailmat auki','All worlds open')} · ${$t('Seuranta pois · Erillinen tallennus','Tracking off · Separate save')}`;
-  document.body.appendChild(b);document.body.classList.add('dev')}
 }
 </script>
 <script src="connect.js"></script>

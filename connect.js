@@ -363,5 +363,4 @@ function draw(){
   if(G.drag&&G.drag.moved){x.save();x.translate(G.drag.x-S_*.45,G.drag.y-S_*.45);x.scale(.9,.9);drawPiece(x,G.drag.kind==='S'?'H':'SW',0,0,.85);x.restore()}
 }
 R.worlds.w2={start,stop};
-if(/[?&]testi/.test(location.search))window.__connect={G:()=>G,solve,orient,trace}; // testitilan apu automaattitesteille
 }
