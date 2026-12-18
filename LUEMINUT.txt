@@ -37,7 +37,7 @@ ROIVO Business Survival – julkaisuohje
    - Pikatestin ja roivo.fi:n osoitteet ovat content.js-tiedoston alussa (links).
 
 4. Julkaisupäivät ja testitila (index.html, kohta HUB)
-   - RELEASE: maailmojen julkaisupäivät. Nyt w1 auki, w2 11.12., w3 18.12. ja w4 22.12.2026.
+   - RELEASE: maailmojen julkaisupäivät. Kaikki maailmat ovat auki 18.12.2026 alkaen.
      w5 (Deliver) 22.12.2026. Arvo 'tulossa' pitää maailman kiinni ilman päivämäärää.
      null = auki heti. Maailma aukeaa päivän alkaessa pelaajan oman kellon mukaan.
    - Testitila kehittäjille ja testaajille:
